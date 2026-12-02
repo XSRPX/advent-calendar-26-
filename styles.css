@@ -1,0 +1,292 @@
+/* Шрифт чисел: на Apple берём системный Noteworthy,
+   на остальных устройствах — похожий рукописный Patrick Hand (лежит в assets/fonts). */
+@font-face {
+  font-family: "Advent Hand";
+  src: local("Noteworthy Light"), local("Noteworthy-Light"), local("Noteworthy");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("assets/fonts/patrick-hand.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --navy: #0d1634;
+  --gold: #f2c27a;
+  --gold-2: #e5ad5c;
+  --gold-light: #f9dba0;
+  --max: 1440px;
+  /* Отступы считаются от ширины страницы, но не больше, чем на макете 1440 */
+  --pad: clamp(16px, 5.6vw, 80px);
+  --gap: clamp(10px, 4.6vw, 66px);
+}
+
+* { box-sizing: border-box; }
+html { background: var(--navy); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: #fff;
+  background: transparent; /* фон рисует .bg, иначе он закроет слои с z-index < 0 */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+/* ---------- Фон ---------- */
+.bg {
+  position: fixed;
+  inset: -12px;                 /* запас для лёгкого дрожания */
+  z-index: -3;
+  background: var(--navy) url("assets/img/bg-1600.webp") center top / cover no-repeat;
+  animation: vhs-jitter 6s steps(1) infinite;
+}
+@media (max-width: 800px) {
+  .bg { background-image: url("assets/img/bg-900.webp"); }
+}
+
+/* VHS-слои поверх фона, под контентом */
+.vhs { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
+.vhs > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.vhs__noise {
+  opacity: .09;
+  mix-blend-mode: overlay;
+  image-rendering: pixelated;
+}
+/* Вертикальная RGB-сетка, как на исходном фоне */
+.vhs__grid {
+  background: repeating-linear-gradient(90deg,
+    rgba(255, 40, 40, .05) 0 1px,
+    rgba(40, 255, 90, .04) 1px 2px,
+    rgba(60, 90, 255, .06) 2px 3px);
+  mix-blend-mode: screen;
+}
+/* Строки развёртки, медленно ползут вниз */
+.vhs__scan {
+  inset: -8px 0 0 0;
+  height: calc(100% + 8px);
+  background: repeating-linear-gradient(180deg,
+    rgba(0, 0, 0, .22) 0 1px,
+    transparent 1px 4px);
+  animation: scan-move 1.2s linear infinite, flicker 4s steps(1) infinite;
+}
+/* Светлая полоса «трекинга», проезжает сверху вниз */
+.vhs__roll {
+  top: -30%;
+  height: 22%;
+  background: linear-gradient(180deg,
+    transparent,
+    rgba(200, 220, 255, .05) 40%,
+    rgba(230, 240, 255, .10) 50%,
+    rgba(200, 220, 255, .05) 60%,
+    transparent);
+  mix-blend-mode: screen;
+  animation: roll 9s linear infinite;
+}
+.vhs__vignette {
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(5, 8, 25, .55) 100%);
+}
+
+@keyframes scan-move { to { transform: translateY(4px); } }
+@keyframes roll {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(620%); }
+}
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  31% { opacity: .82; }
+  32% { opacity: 1; }
+  67% { opacity: .9; }
+  68% { opacity: 1; }
+}
+@keyframes vhs-jitter {
+  0%, 100% { transform: translate(0, 0); filter: none; }
+  47%      { transform: translate(-2px, 0); filter: saturate(1.15) hue-rotate(-4deg); }
+  48%      { transform: translate(1px, 1px); filter: none; }
+  83%      { transform: translate(2px, -1px); filter: contrast(1.06); }
+  84%      { transform: translate(0, 0); filter: none; }
+}
+
+/* ---------- Контент ---------- */
+.page {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(24px, 5.5vw, 80px) var(--pad) clamp(48px, 9vw, 130px);
+  padding-left: max(var(--pad), env(safe-area-inset-left));
+  padding-right: max(var(--pad), env(safe-area-inset-right));
+}
+
+.logo {
+  margin: 0 auto clamp(36px, 8vw, 116px);
+  width: min(62%, 880px);
+  font-size: 0;
+}
+.logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 18px rgba(70, 110, 255, .35));
+  animation: logo-glow 5s ease-in-out infinite;
+}
+@keyframes logo-glow {
+  50% { filter: drop-shadow(0 0 28px rgba(90, 130, 255, .55)); }
+}
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--gap) * .85) var(--gap);
+}
+.grid li { perspective: 900px; }
+
+/* ---------- Карточки ---------- */
+.card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  --s: 1;
+  position: relative;
+  aspect-ratio: 190 / 280;
+  display: grid;
+  place-items: center;
+  border-radius: clamp(10px, 2.2vw, 30px);
+  border: clamp(1.5px, .25vw, 3.5px) solid var(--gold);
+  background:
+    radial-gradient(120% 70% at 30% 35%, rgba(150, 170, 230, .22), transparent 60%),
+    radial-gradient(90% 60% at 75% 80%, rgba(120, 140, 210, .18), transparent 65%),
+    linear-gradient(165deg, rgba(20, 34, 112, .78) 0%, rgba(44, 60, 145, .55) 50%, rgba(26, 40, 122, .68) 100%);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  box-shadow:
+    0 0 0 1px rgba(255, 220, 160, .15),
+    0 0 22px rgba(242, 194, 122, .22),
+    0 18px 40px rgba(0, 0, 0, .35);
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s));
+  transform-style: preserve-3d;
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1), box-shadow .4s ease;
+  cursor: pointer;
+  user-select: none;
+  will-change: transform;
+}
+.card.is-active {
+  --s: 1.04;
+  transition: transform .08s linear, box-shadow .4s ease;
+  box-shadow:
+    0 0 0 1px rgba(255, 220, 160, .3),
+    0 0 34px rgba(242, 194, 122, .4),
+    0 30px 60px rgba(0, 0, 0, .45);
+}
+/* Блик, который бегает за курсором */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .28), transparent 55%);
+  opacity: 0;
+  transition: opacity .35s ease;
+  pointer-events: none;
+}
+.card.is-active::after { opacity: 1; }
+
+.card__num {
+  font-family: "Advent Hand", "Noteworthy", "Patrick Hand", "Comic Sans MS", cursive;
+  font-size: clamp(34px, 7.8vw, 112px);
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 0 14px rgba(242, 194, 122, .45), 0 2px 2px rgba(0, 0, 0, .25);
+  transform: translateZ(40px);   /* число «парит» над карточкой при наклоне */
+  padding-top: .08em;
+}
+
+.card--gold {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 55%, var(--gold-2) 100%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    0 0 30px rgba(242, 194, 122, .45),
+    0 18px 40px rgba(0, 0, 0, .35);
+}
+.card--gold .card__num {
+  color: #fff;
+  text-shadow: 0 0 12px rgba(255, 255, 255, .55), 0 2px 4px rgba(160, 100, 20, .35);
+}
+.card--gold::after {
+  background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .55), transparent 55%);
+}
+
+.card:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+/* ---------- Кнопка звука ---------- */
+.sound {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 10;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: rgba(18, 30, 90, .6);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--gold);
+  cursor: pointer;
+  box-shadow: 0 0 16px rgba(242, 194, 122, .3);
+  transition: transform .2s ease, background .2s ease;
+}
+.sound:hover { transform: scale(1.08); background: rgba(30, 46, 130, .75); }
+.sound:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.sound svg { width: 24px; height: 24px; grid-area: 1 / 1; }
+.sound svg path { fill: currentColor; }
+.sound svg path.w { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.sound__on { display: none; }
+.sound[aria-pressed="true"] .sound__on { display: block; }
+.sound[aria-pressed="true"] .sound__off { display: none; }
+.sound[aria-pressed="true"] .w { animation: wave 1.2s ease-in-out infinite; }
+@keyframes wave { 50% { opacity: .35; } }
+/* Подсказка, пока музыка ещё ни разу не включалась */
+.sound.is-hint::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  animation: ping 1.8s ease-out infinite;
+}
+@keyframes ping { from { transform: scale(.9); opacity: .8; } to { transform: scale(1.35); opacity: 0; } }
+
+/* Телефоны: две колонки, карточки крупнее и удобнее для пальца */
+@media (max-width: 560px) {
+  :root { --gap: 16px; }
+  .page { padding-top: 76px; }
+  .logo { width: 82%; margin-bottom: 36px; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 18px 16px; }
+  .card { border-radius: 18px; border-width: 2px; }
+  .card__num { font-size: 64px; }
+}
+
+@media (min-width: 1000px) {
+  .sound { top: 28px; right: 28px; width: 56px; height: 56px; }
+  .sound svg { width: 28px; height: 28px; }
+}
+
+/* Для тех, у кого в системе выключены анимации */
+@media (prefers-reduced-motion: reduce) {
+  .bg, .vhs__scan, .vhs__roll, .logo img, .sound .w, .sound.is-hint::before { animation: none !important; }
+  .vhs__noise { display: none; }
+  .card, .card.is-active { transform: none; }
+}
