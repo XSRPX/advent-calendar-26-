@@ -440,6 +440,8 @@ body.is-cards .day {
 @media (max-width: 720px) {
   .modal__wrap { height: min(78vh, 760px, 132vw); margin-top: 44px; }
   .modal__close { top: -52px; left: auto; right: -4px; }
+  /* На телефоне крестик карточки стоит в правом углу, поэтому кнопка звука на это время уезжает влево */
+  body:has(.modal.is-open) .sound { translate: calc(-100vw + 100% + 32px) 0; }
 }
 
 /* Временное содержимое */
@@ -589,7 +591,7 @@ body.is-cards .day {
   position: fixed;
   top: max(16px, env(safe-area-inset-top));
   right: max(16px, env(safe-area-inset-right));
-  z-index: 10;
+  z-index: 30;                  /* выше раскрытой карточки, чтобы звук выключался всегда */
   width: 48px; height: 48px;
   display: grid; place-items: center;
   border-radius: 50%;
@@ -600,7 +602,7 @@ body.is-cards .day {
   color: #e6f0ff;
   cursor: pointer;
   box-shadow: 0 0 18px rgba(90, 150, 255, .35);
-  transition: transform .2s ease, background .2s ease;
+  transition: transform .2s ease, background .2s ease, translate .45s cubic-bezier(.2,.8,.2,1);
 }
 .sound:hover { transform: scale(1.08); background: rgba(20, 70, 180, .6); }
 .sound:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
