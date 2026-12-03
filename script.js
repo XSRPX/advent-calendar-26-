@@ -191,40 +191,50 @@
     return `translate(${dx}px, ${dy}px) scale(${c.width / w.width}) rotateY(-180deg)`;
   };
 
-  /* Открытка: в закрытом виде совпадает с выглядывающим краем, в открытом лежит поверх карточки */
-  const postcardClosedState = () => {
+  /* Открытка. В закрытом виде совпадает с выглядывающим краем. Открытие в два плавных шага:
+     1) выезжает вверх из-под нижнего края карточки (нижняя часть остаётся «в кармане»),
+     2) слегка увеличивается и ложится по центру поверх карточки. */
+  let postcardOpen = false;
+  let postcardAnim = null;
+  const postcardFrames = () => {
     const w = mWrap.getBoundingClientRect();
     const pk = mPeek.getBoundingClientRect();
     const fullW = mPostcard.offsetWidth, fullH = mPostcard.offsetHeight;
-    const scale = pk.width / fullW;
-    // левый верхний угол открытки в открытом виде (по центру обёртки)
-    const x0 = w.width / 2 - fullW / 2, y0 = w.height / 2 - fullH / 2;
+    const s0 = pk.width / fullW;                       // масштаб в «кармане»
+    const x0 = w.width / 2 - fullW / 2, y0 = w.height / 2 - fullH / 2; // угол открытки в открытом виде
     const dx = pk.left - w.left - x0, dy = pk.top - w.top - y0;
-    const hidden = Math.max(0, 1 - pk.height / (fullH * scale)) * 100;
-    return { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, clip: `inset(0 0 ${hidden.toFixed(2)}% 0)` };
+    const pocket = w.height * 0.985;                   // линия кармана: чуть выше нижнего края карточки
+    const scaledH = fullH * s0;
+    const hidden0 = Math.max(0, 1 - (pocket - (pk.top - w.top)) / scaledH) * 100;
+    const rise = Math.max(0, pk.top - w.top + scaledH - pocket); // на сколько поднять, чтобы вышла целиком
+    const blur = (mBack.offsetWidth * 0.011) / s0;
+    return [
+      { offset: 0, transform: `translate(${dx}px, ${dy}px) scale(${s0})`, clipPath: `inset(0 0 ${hidden0.toFixed(2)}% 0)`,
+        filter: `blur(${blur.toFixed(2)}px)`, boxShadow: '0 0 0 rgba(0, 5, 30, 0)', easing: 'cubic-bezier(.45, .05, .55, .95)' },
+      { offset: 0.3, filter: 'blur(0px)' },
+      { offset: 0.6, transform: `translate(${dx}px, ${dy - rise}px) scale(${s0})`, clipPath: 'inset(0 0 0% 0)',
+        boxShadow: '0 12px 30px rgba(0, 5, 30, .35)', easing: 'cubic-bezier(.3, .2, .2, 1)' },
+      { offset: 1, transform: 'translate(0px, 0px) scale(1)', clipPath: 'inset(0 0 0% 0)',
+        filter: 'blur(0px)', boxShadow: '0 30px 70px rgba(0, 5, 30, .65)' },
+    ];
   };
-  let postcardOpen = false;
   const openPostcard = () => {
     if (!opened || !hasPostcard || postcardOpen) return;
     postcardOpen = true;
-    const st = postcardClosedState();
-    mPostcard.style.transition = 'none';
-    mPostcard.style.transform = st.transform;
-    mPostcard.style.clipPath = st.clip;
+    if (postcardAnim) postcardAnim.cancel();
+    const frames = postcardFrames();
     modal.classList.add('is-postcard');
-    mPostcard.getBoundingClientRect();
-    mPostcard.style.transition = reduceMotion ? 'none' : '';
-    mPostcard.style.transform = 'none';
-    mPostcard.style.clipPath = 'inset(0 0 0% 0)';
+    postcardAnim = mPostcard.animate(frames, { duration: reduceMotion ? 1 : 1250, fill: 'both' });
   };
   const closePostcard = (instant) => {
     if (!postcardOpen) return;
     postcardOpen = false;
-    if (instant || reduceMotion) { modal.classList.remove('is-postcard'); return; }
-    const st = postcardClosedState();
-    mPostcard.style.transform = st.transform;
-    mPostcard.style.clipPath = st.clip;
-    setTimeout(() => { if (!postcardOpen) modal.classList.remove('is-postcard'); }, 760);
+    const anim = postcardAnim;
+    const done = () => { if (!postcardOpen) { modal.classList.remove('is-postcard'); if (anim) anim.cancel(); } };
+    if (instant || reduceMotion || !anim) { done(); return; }
+    anim.onfinish = done;
+    anim.playbackRate = 1.25;   // обратно чуть быстрее
+    anim.reverse();
   };
 
   /* Золотое конфетти: вылетает из-за плиток подарков, живёт 3 секунды */
@@ -322,7 +332,7 @@
     });
     mPeek.hidden = !hasPostcard;
     modal.querySelector('.gift-view__hint').hidden = !hasPostcard;
-    if (hasPostcard) mPeek.querySelectorAll('img').forEach((im) => { im.src = data.postcard; });
+    if (hasPostcard) mPeek.querySelector('img').src = data.postcard;
     if (hasPostcard) mPostcard.src = data.postcard;
   };
 

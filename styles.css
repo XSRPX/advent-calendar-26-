@@ -521,33 +521,26 @@ body.is-cards .day {
   .hint-mouse { display: inline; }
   .hint-touch { display: none; }
 }
-.gift-view__spark {
-  position: absolute; left: 89.5%; top: 75.8%;
-  width: 3.8cqw; height: 3.8cqw;
-  fill: none; stroke: #5d8cff; stroke-width: 2; stroke-linejoin: round;
-  filter: drop-shadow(0 0 1cqw rgba(90, 140, 255, .8));
-  animation: wave 2.2s ease-in-out infinite;
-}
-/* Верх открытки выглядывает снизу, скрытая часть слегка размыта */
+/* Верх открытки выглядывает снизу: вся полоска мягко размыта, нижний край растворяется */
 .gift-view__peek {
-  position: absolute; left: 7.6%; width: 85.4%; top: 79.7%; bottom: .9%;
+  position: absolute; left: 7.6%; width: 85.4%; top: 79.7%; bottom: 0;
   padding: 0; border: 0; background: none;
   overflow: hidden;
   cursor: pointer;
-  transition: translate .35s ease, opacity .2s ease;
-  -webkit-mask-image: linear-gradient(180deg, #000 72%, rgba(0, 0, 0, .35) 100%);
-          mask-image: linear-gradient(180deg, #000 72%, rgba(0, 0, 0, .35) 100%);
+  transition: translate .45s cubic-bezier(.2, .8, .2, 1);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 80%, rgba(0, 0, 0, .55) 91%, transparent 100%);
+          mask-image: linear-gradient(180deg, #000 0, #000 80%, rgba(0, 0, 0, .55) 91%, transparent 100%);
 }
-.gift-view__peek:hover { translate: 0 -1.2cqw; }
-.gift-view__peek img { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
-.peek__blur {
-  filter: blur(1.6cqw);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 6cqw, #000 17cqw);
-          mask-image: linear-gradient(180deg, transparent 0, transparent 6cqw, #000 17cqw);
+.gift-view__peek:hover { translate: 0 -1.4cqw; }
+.gift-view__peek img {
+  position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block;
+  filter: blur(var(--peek-blur, 1.1cqw));
+  /* чуть увеличена, чтобы размытие не давало прозрачную кайму по верхнему и боковым краям */
+  transform: scale(1.04); transform-origin: 50% 0;
 }
-.modal.is-postcard .gift-view__peek { opacity: 0; transition: none; }
+.modal.is-postcard .gift-view__peek { visibility: hidden; }
 
-/* Открытка поверх карточки */
+/* Открытка поверх карточки. Движение задаётся в script.js: сначала она выезжает из-под нижнего края, затем плавно увеличивается */
 .postcard {
   position: absolute; left: 50%; top: 50%;
   height: 88%; width: auto; aspect-ratio: 694 / 937;
@@ -555,13 +548,11 @@ body.is-cards .day {
   translate: -50% -50%;
   transform-origin: 0 0;
   border-radius: 1.2%;
-  box-shadow: 0 30px 70px rgba(0, 5, 30, .65);
   cursor: pointer;
   pointer-events: none;
   visibility: hidden;
   z-index: 3;
-  transition: transform .75s cubic-bezier(.25, .9, .25, 1.08), clip-path .75s cubic-bezier(.3, .8, .3, 1);
-  will-change: transform, clip-path;
+  will-change: transform, clip-path, filter;
 }
 .modal.is-postcard .postcard { visibility: visible; pointer-events: auto; }
 
