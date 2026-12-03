@@ -18,8 +18,6 @@
     <div class="glare glare--2"></div>
     <div class="glare glare--3"></div>
     <div class="glare glare--4"></div>
-    <canvas class="snow"></canvas>
-    <img class="tree" src="assets/img/tree.webp" width="308" height="634" alt="">
   </div>
 
   <main class="page">
@@ -52,8 +50,14 @@
     </ul>
   </main>
 
-  <!-- Блики поверх логотипа и карточек -->
-  <div class="overglare" aria-hidden="true"><i></i><i></i></div>
+  <!-- Текстура бликов (Color dodge): поверх фона и логотипа, под ёлкой, снегом и карточками -->
+  <div class="bokeh" aria-hidden="true"><i></i></div>
+
+  <!-- Ёлка и снег лежат над текстурой -->
+  <div class="front" aria-hidden="true">
+    <canvas class="snow"></canvas>
+    <img class="tree" src="assets/img/tree.webp" width="308" height="634" alt="">
+  </div>
 
   <!-- Музыка: положите файл в assets/audio/music.mp3 -->
   <audio id="music" src="assets/audio/music.mp3" loop preload="none"></audio>
