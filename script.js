@@ -1,42 +1,105 @@
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const body = document.body;
+  const INTRO_MS = 3000; // сколько длится начальный экран
 
-  /* ---------- VHS-шум: маленький canvas, растянутый на экран ---------- */
-  const canvas = document.querySelector('.vhs__noise');
+  /* ---------- Заставка: логотип в центре, через 3 секунды уезжает наверх ---------- */
+  const logo = document.querySelector('.logo');
+  const placeLogo = () => {
+    if (!body.classList.contains('is-intro')) return;
+    // Меряем логотип на его конечном месте (без сдвига) и считаем, как поставить его в центр экрана
+    const prev = logo.style.transform;
+    logo.style.transform = 'none';
+    const r = logo.getBoundingClientRect();
+    logo.style.transform = prev;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const target = Math.min(vw * (vw < 640 ? 0.84 : 0.52), 750);
+    body.style.setProperty('--intro-s', (target / r.width).toFixed(4));
+    body.style.setProperty('--intro-y', `${(vh / 2 - (r.top + r.height / 2)).toFixed(1)}px`);
+  };
+  placeLogo();
+  window.addEventListener('resize', placeLogo);
+  requestAnimationFrame(() => requestAnimationFrame(() => body.classList.add('is-ready')));
+
+  let snowStop = () => {};
+  setTimeout(() => {
+    body.classList.add('is-cards');
+    // следующий кадр, чтобы переход transform успел включиться
+    requestAnimationFrame(() => body.classList.remove('is-intro'));
+    setTimeout(() => snowStop(), 2200);
+  }, reduceMotion ? 800 : INTRO_MS);
+
+  /* ---------- Снег: размытые светящиеся снежинки, падают медленно ---------- */
+  const canvas = document.querySelector('.snow');
   if (canvas && !reduceMotion) {
     const ctx = canvas.getContext('2d');
-    let w = 0, h = 0, img = null, last = 0;
-    const resize = () => {
-      w = canvas.width = Math.ceil(window.innerWidth / 3);
-      h = canvas.height = Math.ceil(window.innerHeight / 3);
-      img = ctx.createImageData(w, h);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let w = 0, h = 0, flakes = [], running = true, last = performance.now();
+
+    // Одна заготовка мягкого светящегося пятна, дальше рисуем её в разных размерах
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 64;
+    const sctx = sprite.getContext('2d');
+    const g = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.18, 'rgba(240,247,255,.85)');
+    g.addColorStop(0.45, 'rgba(170,205,255,.28)');
+    g.addColorStop(1, 'rgba(120,170,255,0)');
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, 64, 64);
+
+    const makeFlake = (anywhere) => {
+      const depth = Math.random();                 // 0 — далеко, 1 — близко
+      return {
+        x: Math.random() * w,
+        y: anywhere ? Math.random() * h : -40,
+        size: 18 + depth * 28,                     // диаметр пятна вместе с размытием
+        speed: 9 + depth * 16,                     // пикселей в секунду
+        sway: 6 + Math.random() * 14,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.35 + depth * 0.65,
+        tw: 0.4 + Math.random() * 0.8,             // скорость мерцания
+      };
     };
-    const draw = (t) => {
-      requestAnimationFrame(draw);
-      if (document.hidden || t - last < 70) return; // ~14 кадров в секунду, как плёнка
-      last = t;
-      const d = img.data;
-      for (let i = 0; i < d.length; i += 4) {
-        const v = Math.random() * 255;
-        d[i] = d[i + 1] = d[i + 2] = v;
-        d[i + 3] = 255;
+    const resize = () => {
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(46, Math.max(16, (w * h) / 42000)));
+      flakes = Array.from({ length: count }, () => makeFlake(true));
+    };
+    const tick = (now) => {
+      if (!running) return;
+      requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (document.hidden) return;
+      ctx.clearRect(0, 0, w, h);
+      const t = now / 1000;
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.y += f.speed * dt;
+        if (f.y > h + 40) flakes[i] = makeFlake(false);
+        const x = f.x + Math.sin(t * 0.35 + f.phase) * f.sway;
+        ctx.globalAlpha = f.alpha * (0.75 + 0.25 * Math.sin(t * f.tw + f.phase));
+        ctx.drawImage(sprite, x - f.size / 2, f.y - f.size / 2, f.size, f.size);
       }
-      ctx.putImageData(img, 0, 0);
     };
     resize();
     window.addEventListener('resize', resize);
-    requestAnimationFrame(draw);
+    requestAnimationFrame(tick);
+    snowStop = () => { running = false; ctx.clearRect(0, 0, w, h); };
   }
 
   /* ---------- 3D-наклон карточек за курсором ---------- */
-  const MAX_TILT = 14; // градусов
+  const MAX_TILT = 16; // градусов
   document.querySelectorAll('.card').forEach((card) => {
     let frame = 0;
     const move = (e) => {
       if (reduceMotion) return;
       const r = card.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width;   // 0..1
-      const y = (e.clientY - r.top) / r.height;   // 0..1
+      const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         card.style.setProperty('--ry', `${(x - 0.5) * 2 * MAX_TILT}deg`);
@@ -71,7 +134,6 @@
     const playing = !audio.paused;
     btn.setAttribute('aria-pressed', String(playing));
     btn.setAttribute('aria-label', playing ? 'Выключить музыку' : 'Включить музыку');
-    btn.classList.toggle('is-hint', !playing && wanted && available);
   };
   const save = () => { try { localStorage.setItem(KEY, wanted ? 'on' : 'off'); } catch (_) {} };
 
@@ -79,8 +141,7 @@
     if (!available) return Promise.resolve();
     audio.volume = 0;
     return audio.play().then(() => {
-      // мягкое нарастание громкости
-      let v = 0;
+      let v = 0; // мягкое нарастание громкости
       const fade = setInterval(() => {
         v = Math.min(0.6, v + 0.05);
         audio.volume = v;
@@ -103,17 +164,13 @@
     else { wanted = false; save(); audio.pause(); }
   });
 
-  // Браузеры не дают включить звук сами: стартуем на первое касание/клик/клавишу.
+  // Браузеры не дают включить звук сами: стартуем на первое касание, клик или клавишу.
+  const events = ['pointerdown', 'keydown', 'touchstart'];
   const firstGesture = (e) => {
-    if (e.target && e.target.closest && e.target.closest('#soundBtn')) return; // кнопка сама разберётся
-    ['pointerdown', 'keydown', 'touchstart'].forEach((ev) =>
-      window.removeEventListener(ev, firstGesture, true));
+    if (e.target && e.target.closest && e.target.closest('#soundBtn')) return;
+    events.forEach((ev) => window.removeEventListener(ev, firstGesture, true));
     if (wanted && audio.paused) play();
   };
-  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) =>
-    window.addEventListener(ev, firstGesture, true));
-
-  // Вдруг браузер разрешит автозапуск (например, сайт уже открывали) — пробуем сразу.
-  if (wanted) { audio.preload = 'auto'; audio.play().then(() => { audio.volume = 0.6; }).catch(() => {}).finally(render); }
+  events.forEach((ev) => window.addEventListener(ev, firstGesture, true));
   render();
 })();
