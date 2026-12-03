@@ -213,15 +213,13 @@
     const scaledH = fullH * s0;
     const hidden0 = Math.max(0, 1 - (pocket - (pk.top - w.top)) / scaledH) * 100;
     const rise = Math.max(0, pk.top - w.top + scaledH - pocket); // на сколько поднять, чтобы вышла целиком
-    const blur = (mBack.offsetWidth * 0.011) / s0;
     return [
       { offset: 0, transform: `translate(${dx}px, ${dy}px) scale(${s0})`, clipPath: `inset(0 0 ${hidden0.toFixed(2)}% 0)`,
-        filter: `blur(${blur.toFixed(2)}px)`, boxShadow: '0 0 0 rgba(0, 5, 30, 0)', easing: 'cubic-bezier(.45, .05, .55, .95)' },
-      { offset: 0.3, filter: 'blur(0px)' },
+        boxShadow: '0 0 0 rgba(0, 5, 30, 0)', easing: 'cubic-bezier(.45, .05, .55, .95)' },
       { offset: 0.6, transform: `translate(${dx}px, ${dy - rise}px) scale(${s0})`, clipPath: 'inset(0 0 0% 0)',
         boxShadow: '0 12px 30px rgba(0, 5, 30, .35)', easing: 'cubic-bezier(.3, .2, .2, 1)' },
       { offset: 1, transform: 'translate(0px, 0px) scale(1)', clipPath: 'inset(0 0 0% 0)',
-        filter: 'blur(0px)', boxShadow: '0 30px 70px rgba(0, 5, 30, .65)' },
+        boxShadow: '0 30px 70px rgba(0, 5, 30, .65)' },
     ];
   };
   const openPostcard = () => {
@@ -342,7 +340,7 @@
     });
     mPeek.hidden = !hasPostcard;
     modal.querySelector('.gift-view__hint').hidden = !hasPostcard;
-    if (hasPostcard) mPeek.querySelector('img').src = data.postcard;
+    if (hasPostcard) mPeek.querySelectorAll('img').forEach((im) => { im.src = data.postcard; });
     if (hasPostcard) mPostcard.src = data.postcard;
   };
 

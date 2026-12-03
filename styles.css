@@ -516,6 +516,15 @@ body.is-cards .day {
   pointer-events: auto;
   animation: hint-bob 1.8s ease-in-out infinite;
 }
+/* При наведении на подсказку или на открытку реагирует только надпись */
+.gift-view__hint { transition: color .25s ease, scale .35s cubic-bezier(.2, .8, .2, 1), text-shadow .25s ease; }
+.gift-view__hint:hover,
+.gift-view:has(.gift-view__peek:hover) .gift-view__hint {
+  color: #fff;
+  scale: 1.12;
+  text-shadow: 0 0 1.6cqw rgba(140, 180, 255, .8);
+  animation-play-state: paused;
+}
 @keyframes hint-bob { 50% { transform: translate(-50%, -1.4cqw); color: #dfe7ff; } }
 .hint-mouse { display: none; }
 @media (hover: hover) and (pointer: fine) {
@@ -534,23 +543,24 @@ body.is-cards .day {
 .gift-view__soon p { margin: 0; font-family: "Marcellus", Georgia, serif; font-size: 4.4cqw; color: #c3cdec; }
 @keyframes soon-float { 50% { transform: translateY(-1.6cqw); } }
 
-/* Верх открытки выглядывает снизу: вся полоска мягко размыта, нижний край растворяется */
+/* Верх открытки выглядывает снизу. Сама открытка резкая; к нижнему краю карточки она плавно уходит в размытие.
+   Размытие без затемнения и цвета: три копии картинки с нарастающим blur, каждая проявляется по маске */
 .gift-view__peek {
   position: absolute; left: 7.6%; width: 85.4%; top: 79.7%; bottom: 0;
   padding: 0; border: 0; background: none;
   overflow: hidden;
   cursor: pointer;
-  transition: translate .45s cubic-bezier(.2, .8, .2, 1);
-  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 80%, rgba(0, 0, 0, .55) 91%, transparent 100%);
-          mask-image: linear-gradient(180deg, #000 0, #000 80%, rgba(0, 0, 0, .55) 91%, transparent 100%);
 }
-.gift-view__peek:hover { translate: 0 -1.4cqw; }
-.gift-view__peek img {
-  position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block;
-  filter: blur(var(--peek-blur, 1.1cqw));
-  /* чуть увеличена, чтобы размытие не давало прозрачную кайму по верхнему и боковым краям */
-  transform: scale(1.04); transform-origin: 50% 0;
+.gift-view__peek img { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
+.peek__blur {
+  /* чуть шире, чтобы размытие не просвечивало по бокам */
+  transform: scaleX(1.05); transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent var(--from), #000 var(--to));
+          mask-image: linear-gradient(180deg, transparent var(--from), #000 var(--to));
 }
+.peek__blur--1 { filter: blur(.35cqw); --from: 2cqw;  --to: 10cqw; }
+.peek__blur--2 { filter: blur(.9cqw);  --from: 7cqw;  --to: 17cqw; }
+.peek__blur--3 { filter: blur(1.9cqw); --from: 13cqw; --to: 24cqw; }
 .modal.is-postcard .gift-view__peek { visibility: hidden; }
 
 /* Открытка поверх карточки. Движение задаётся в script.js: сначала она выезжает из-под нижнего края, затем плавно увеличивается */

@@ -80,10 +80,14 @@
                 <p>Подарок появится совсем скоро</p>
               </div>
               <button class="gift-view__hint" type="button" data-postcard>
-                <span class="hint-touch">swipe ↑</span><span class="hint-mouse">click ↑</span>
+                <span class="hint-touch">swipe ↑</span><span class="hint-mouse">postcard ↑</span>
               </button>
               <button class="gift-view__peek" type="button" data-postcard aria-label="Открыть открытку">
                 <img class="peek__img" alt="">
+                <!-- Плавное размытие к нижнему краю: три слоя с нарастающей силой -->
+                <img class="peek__blur peek__blur--1" alt="">
+                <img class="peek__blur peek__blur--2" alt="">
+                <img class="peek__blur peek__blur--3" alt="">
               </button>
             </div>
           </div>
