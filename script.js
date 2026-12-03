@@ -153,23 +153,179 @@
   const MSG_WAIT = 'Не торопись! Всему своё время! ⏳';
   const MSG_OPEN = 'Можешь открывать карточку 🎁';
 
+  /* ---------- Наполнение карточек ---------- */
+  // Чтобы наполнить другой день, добавьте его сюда по образцу. У дней без записи показывается заглушка.
+  const CONTENT = {
+    5: {
+      title: 'Merry\nChristmas',
+      gifts: [
+        { img: 'assets/img/day5/kindle.webp', label: 'kindle' },
+        { img: 'assets/img/day5/date.webp', label: 'date' },
+      ],
+      postcard: 'assets/img/day5/postcard.webp',
+    },
+  };
+
   /* ---------- Модалка: карточка разворачивается в центр ---------- */
   const modal = document.getElementById('modal');
+  const mWrap = modal.querySelector('.modal__wrap');
   const mCard = modal.querySelector('.modal__card');
+  const mBack = modal.querySelector('.modal__back');
   const mFrontFig = modal.querySelector('.modal__front .fig');
   const mFig = modal.querySelector('.modal__fig');
-  const mTitle = modal.querySelector('.modal__title');
+  const mDate = modal.querySelector('.modal__date');
+  const mTitle = modal.querySelector('.gift-view__title');
+  const mGifts = modal.querySelector('.gift-view__gifts');
+  const mPeek = modal.querySelector('.gift-view__peek');
+  const mPostcard = modal.querySelector('.postcard');
+  const mConfetti = modal.querySelector('.confetti');
   let opened = null;
+  let hasPostcard = false;
 
   // Преобразование, которое ставит большую карточку модалки ровно на место маленькой, лицом к зрителю
   const fromCard = (card) => {
     const c = card.getBoundingClientRect();
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const w = mCard.offsetWidth;
-    const dx = c.left + c.width / 2 - vw / 2;
-    const dy = c.top + c.height / 2 - vh / 2;
-    return `translate(${dx}px, ${dy}px) scale(${c.width / w}) rotateY(-180deg)`;
+    const w = mWrap.getBoundingClientRect();
+    const dx = c.left + c.width / 2 - (w.left + w.width / 2);
+    const dy = c.top + c.height / 2 - (w.top + w.height / 2);
+    return `translate(${dx}px, ${dy}px) scale(${c.width / w.width}) rotateY(-180deg)`;
   };
+
+  /* Открытка: в закрытом виде совпадает с выглядывающим краем, в открытом лежит поверх карточки */
+  const postcardClosedState = () => {
+    const w = mWrap.getBoundingClientRect();
+    const pk = mPeek.getBoundingClientRect();
+    const fullW = mPostcard.offsetWidth, fullH = mPostcard.offsetHeight;
+    const scale = pk.width / fullW;
+    // левый верхний угол открытки в открытом виде (по центру обёртки)
+    const x0 = w.width / 2 - fullW / 2, y0 = w.height / 2 - fullH / 2;
+    const dx = pk.left - w.left - x0, dy = pk.top - w.top - y0;
+    const hidden = Math.max(0, 1 - pk.height / (fullH * scale)) * 100;
+    return { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, clip: `inset(0 0 ${hidden.toFixed(2)}% 0)` };
+  };
+  let postcardOpen = false;
+  const openPostcard = () => {
+    if (!opened || !hasPostcard || postcardOpen) return;
+    postcardOpen = true;
+    const st = postcardClosedState();
+    mPostcard.style.transition = 'none';
+    mPostcard.style.transform = st.transform;
+    mPostcard.style.clipPath = st.clip;
+    modal.classList.add('is-postcard');
+    mPostcard.getBoundingClientRect();
+    mPostcard.style.transition = reduceMotion ? 'none' : '';
+    mPostcard.style.transform = 'none';
+    mPostcard.style.clipPath = 'inset(0 0 0% 0)';
+  };
+  const closePostcard = (instant) => {
+    if (!postcardOpen) return;
+    postcardOpen = false;
+    if (instant || reduceMotion) { modal.classList.remove('is-postcard'); return; }
+    const st = postcardClosedState();
+    mPostcard.style.transform = st.transform;
+    mPostcard.style.clipPath = st.clip;
+    setTimeout(() => { if (!postcardOpen) modal.classList.remove('is-postcard'); }, 760);
+  };
+
+  /* Золотое конфетти: вылетает из-за плиток подарков, живёт 3 секунды */
+  let confettiRun = 0;
+  const confetti = () => {
+    const run = ++confettiRun;
+    const ctx = mConfetti.getContext('2d');
+    const W = mBack.offsetWidth, H = mBack.offsetHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    mConfetti.width = W * dpr; mConfetti.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (reduceMotion) return;
+    const u = W / 100; // единица размера: 1% ширины карточки
+    const COLORS = ['#ffe9a8', '#f7cf6b', '#e9b949', '#fff6d6', '#d9a23a', '#ffdf8a'];
+    const cy = H * 0.45;
+    const parts = [];
+    const emit = (cx, n) => {
+      for (let i = 0; i < n; i++) {
+        const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.5;
+        const sp = (26 + Math.random() * 46) * u;
+        parts.push({
+          x: cx + (Math.random() - 0.5) * 14 * u, y: cy + (Math.random() - 0.5) * 18 * u,
+          vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 12 * u,
+          size: (0.9 + Math.random() * 1.5) * u,
+          rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 9,
+          flip: Math.random() * 6.28, vf: 4 + Math.random() * 7,
+          shape: Math.random() < 0.2 ? 2 : Math.random() < 0.5 ? 1 : 0, // прямоугольник, кружок, звёздочка
+          color: COLORS[(Math.random() * COLORS.length) | 0],
+          born: 0,
+        });
+      }
+    };
+    const DURATION = 3000;
+    const start = performance.now();
+    let last = start, bursts = 0;
+    const star = (r) => {
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const rr = i % 2 ? r * 0.38 : r, a = (i * Math.PI) / 4;
+        ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      ctx.closePath(); ctx.fill();
+    };
+    const tick = (now) => {
+      if (run !== confettiRun) return;
+      const t = now - start, dt = Math.min(0.04, (now - last) / 1000);
+      last = now;
+      // три волны в первую секунду, слева и справа от подарков
+      while (bursts < 3 && t >= bursts * 380) {
+        emit(W * 0.31, 26); emit(W * 0.69, 26); emit(W * 0.5, 12);
+        bursts++;
+      }
+      ctx.clearRect(0, 0, W, H);
+      const fade = t > DURATION - 900 ? Math.max(0, (DURATION - t) / 900) : 1;
+      for (const p of parts) {
+        p.vy += 55 * u * dt;                 // гравитация
+        p.vx *= 1 - 1.4 * dt; p.vy *= 1 - 0.9 * dt; // сопротивление воздуха
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.rot += p.vr * dt; p.flip += p.vf * dt;
+        ctx.save();
+        ctx.globalAlpha = fade;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if (p.shape === 0) { ctx.scale(1, Math.cos(p.flip)); ctx.fillRect(-p.size, -p.size * 0.55, p.size * 2, p.size * 1.1); }
+        else if (p.shape === 1) { ctx.scale(Math.cos(p.flip), 1); ctx.beginPath(); ctx.arc(0, 0, p.size * 0.7, 0, 6.3); ctx.fill(); }
+        else { ctx.shadowColor = '#ffe9a8'; ctx.shadowBlur = p.size * 2; star(p.size * 1.3); }
+        ctx.restore();
+      }
+      if (t < DURATION) requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, W, H);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  const fillContent = (dayEl, fig) => {
+    const data = CONTENT[+dayEl.dataset.day];
+    modal.classList.toggle('modal--stub', !data);
+    hasPostcard = !!(data && data.postcard);
+    mFig.src = fig.src;
+    mDate.textContent = `${dayEl.dataset.day} декабря`;
+    mTitle.textContent = data ? data.title : `${dayEl.dataset.day} декабря`;
+    mGifts.textContent = '';
+    if (!data) return;
+    data.gifts.forEach((g, i) => {
+      const li = document.createElement('li');
+      li.className = 'gift';
+      li.style.setProperty('--g', i);
+      const img = document.createElement('img');
+      img.src = g.img; img.alt = ''; img.draggable = false;
+      const cap = document.createElement('span');
+      cap.textContent = g.label;
+      li.append(img, cap);
+      mGifts.append(li);
+    });
+    mPeek.hidden = !hasPostcard;
+    modal.querySelector('.gift-view__hint').hidden = !hasPostcard;
+    if (hasPostcard) mPeek.querySelectorAll('img').forEach((im) => { im.src = data.postcard; });
+    if (hasPostcard) mPostcard.src = data.postcard;
+  };
+
   const openCard = (dayEl) => {
     if (opened) return;
     const card = dayEl.querySelector('.card');
@@ -177,9 +333,9 @@
     opened = card;
     hideToast();
     modal.classList.toggle('modal--gold', dayEl.classList.contains('day--gold'));
-    mFrontFig.src = mFig.src = fig.src;
+    mFrontFig.src = fig.src;
     mFrontFig.className = fig.className;
-    mTitle.textContent = `${dayEl.dataset.day} декабря`;
+    fillContent(dayEl, fig);
     card.classList.remove('is-active');
     card.style.setProperty('--rx', '0deg');
     card.style.setProperty('--ry', '0deg');
@@ -192,10 +348,13 @@
     mCard.style.transition = reduceMotion ? 'none' : '';
     mCard.style.transform = 'none';
     modal.querySelector('.modal__close').focus({ preventScroll: true });
+    if (CONTENT[+dayEl.dataset.day]) setTimeout(() => { if (opened === card) confetti(); }, reduceMotion ? 0 : 600);
   };
   const closeCard = () => {
     if (!opened) return;
     const card = opened;
+    confettiRun++;
+    closePostcard(true);
     modal.classList.remove('is-open');
     modal.classList.add('is-closing');
     modal.setAttribute('aria-hidden', 'true');
@@ -207,8 +366,26 @@
       opened = null;
     }, reduceMotion ? 0 : 950);
   };
-  modal.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeCard(); });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
+
+  // Пока открытка открыта, любое нажатие (по ней или мимо) только закрывает её
+  modal.addEventListener('click', (e) => {
+    if (postcardOpen) { e.stopPropagation(); closePostcard(); return; }
+    if (e.target.closest('[data-postcard]')) { openPostcard(); return; }
+    if (e.target.closest('[data-close]')) closeCard();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (postcardOpen) closePostcard(); else closeCard();
+  });
+  // Свайп вверх по раскрытой карточке открывает открытку
+  let swipeY = null;
+  mBack.addEventListener('pointerdown', (e) => { swipeY = e.pointerType === 'mouse' ? null : e.clientY; });
+  mBack.addEventListener('pointermove', (e) => {
+    if (swipeY !== null && swipeY - e.clientY > 36) { swipeY = null; openPostcard(); }
+  });
+  mBack.addEventListener('pointerup', () => { swipeY = null; });
+  mBack.addEventListener('pointercancel', () => { swipeY = null; });
+  window.addEventListener('resize', () => closePostcard(true));
 
   /* ---------- Нажатие на карточку ---------- */
   days.forEach((dayEl) => {

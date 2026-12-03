@@ -383,14 +383,17 @@ body.is-cards .day {
 .modal__stage {
   position: absolute; inset: 0;
   display: grid; place-items: center;
-  perspective: 1600px;
   pointer-events: none;
 }
-/* Пропорции как у карточки, чтобы она разворачивалась без искажений */
-.modal__card {
+/* Обёртка задаёт размер раскрытой карточки; пропорции как у маленькой, чтобы разворот был без искажений */
+.modal__wrap {
   position: relative;
-  height: min(82vh, 660px, 136vw);
+  height: min(86vh, 760px, 132vw);
   aspect-ratio: 202 / 299;
+  perspective: 1600px;
+}
+.modal__card {
+  position: absolute; inset: 0;
   transform-style: preserve-3d;
   transition: transform .95s cubic-bezier(.3, .75, .2, 1);
   pointer-events: auto;
@@ -407,44 +410,163 @@ body.is-cards .day {
 .modal__front { background: var(--sheen-blue); transform: rotateY(180deg); }
 .modal--gold .modal__front { background: var(--sheen-gold); }
 .modal__back {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: clamp(10px, 2vh, 20px);
-  padding: 9% 8%;
-  text-align: center;
+  container-type: inline-size;       /* размеры внутри считаются от ширины карточки (cqw) */
+  border-radius: 5.5% / 3.7%;
   color: #fff;
-  background:
-    radial-gradient(90% 60% at 50% 0%, rgba(60, 120, 255, .55), transparent 70%),
-    linear-gradient(180deg, #0c3aa6 0%, #08235f 100%);
-  box-shadow: inset 0 0 0 1.5px rgba(170, 200, 255, .45), 0 30px 70px rgba(0, 5, 30, .6);
+  background: radial-gradient(75% 55% at 50% 42%, #173e9f 0%, #10307c 45%, #0b1d4c 100%);
+  -webkit-user-select: none; user-select: none;
+  touch-action: none;                /* свайп вверх открывает открытку, а не прокручивает страницу */
 }
 .modal--gold .modal__back { box-shadow: inset 0 0 0 2px rgba(240, 205, 130, .9), 0 30px 70px rgba(0, 5, 30, .6); }
+
+/* Крестик стоит снаружи карточки: справа сверху, на телефоне над карточкой */
+.modal__close {
+  position: absolute; top: 0; left: calc(100% + 16px);
+  width: 46px; height: 46px;
+  border: 1.5px solid rgba(190, 215, 255, .55); border-radius: 50%;
+  background: rgba(10, 40, 120, .55);
+  color: #fff; font: 28px/1 system-ui, sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity .4s ease, background .2s ease, transform .2s ease;
+}
+.modal.is-open .modal__close { opacity: 1; transition-delay: .6s, 0s, 0s; }
+.modal__close:hover { background: rgba(30, 80, 200, .8); transform: scale(1.08); }
+.modal__close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 720px) {
+  .modal__wrap { height: min(78vh, 760px, 132vw); margin-top: 44px; }
+  .modal__close { top: -56px; left: auto; right: 0; }
+}
+
+/* Временное содержимое */
+.modal__stub {
+  position: absolute; inset: 0;
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4cqw; padding: 9% 8%; text-align: center;
+}
+.modal--stub .modal__stub { display: flex; }
+.modal--stub .gift-view { display: none; }
 .modal__fig { height: 30%; width: auto; filter: drop-shadow(0 10px 18px rgba(0, 10, 60, .5)); }
-.modal__title {
+.modal__date {
   margin: 0;
   font-family: "Advent Digits", "Oriya MN", "Marcellus", Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(26px, 4.6vh, 40px);
+  font-size: 9cqw;
   text-shadow: 0 0 10px rgba(120, 170, 255, .5);
 }
-.modal--gold .modal__title { color: var(--gold); }
-.modal__text {
+.modal--gold .modal__date { color: var(--gold); }
+.modal__text { margin: 0; font: 4cqw/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: rgba(230, 240, 255, .9); }
+
+/* Наполнение дня. Все координаты в процентах от макета 754×1100 */
+.gift-view { position: absolute; inset: 0; }
+.gift-view__title {
+  position: absolute; left: 0; right: 0; top: 3.6%;
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: clamp(15px, 2.2vh, 18px);
-  line-height: 1.45;
-  color: rgba(230, 240, 255, .9);
+  font-family: "Marcellus", Georgia, serif;
+  font-weight: 400;
+  font-size: 14.4cqw;
+  line-height: .93;
+  text-align: center;
+  white-space: pre-line;
+  color: #4a76f5;
+  background: linear-gradient(180deg, #5c8bff 0%, #3a66ee 55%, #2f58e0 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 1.6cqw rgba(70, 120, 255, .75)) drop-shadow(0 0 .4cqw rgba(110, 160, 255, .6));
 }
-.modal__close {
-  position: absolute; top: 3.5%; right: 5%;
-  width: 40px; height: 40px;
-  border: 0; border-radius: 50%;
-  background: rgba(255, 255, 255, .12);
-  color: #fff; font-size: 26px; line-height: 1;
+.gift-view__gifts {
+  position: absolute; left: 0; right: 0; top: 31.6%;
+  margin: 0; padding: 0; list-style: none;
+  display: flex; justify-content: center; gap: 6.6cqw;
+}
+.gift {
+  position: relative; z-index: 1;
+  width: 29.3cqw;
+  padding: 1.4cqw 1.4cqw 0;
+  border-radius: 4cqw;
+  background: #dde2ec;
+  box-shadow: 0 2.4cqw 5cqw rgba(2, 10, 45, .45);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(4cqw) scale(.92);
+}
+.modal.is-open .gift {
+  opacity: 1; transform: none;
+  transition: opacity .5s ease, transform .7s cubic-bezier(.2, 1.3, .3, 1);
+  transition-delay: calc(.55s + var(--g, 0) * .12s);
+}
+.gift img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3.4cqw; }
+.gift span {
+  display: block;
+  padding: 1.8cqw 0 2.6cqw;
+  font-family: "Marcellus", Georgia, serif;
+  font-size: 4.6cqw; line-height: 1.2;
+  color: #454a57;
+}
+.gift-view__hint {
+  position: absolute; left: 50%; top: 72%;
+  transform: translateX(-50%);
+  padding: 1cqw 3cqw;
+  border: 0; background: none;
+  font-family: "Marcellus", Georgia, serif;
+  font-size: 4.6cqw; letter-spacing: .02em;
+  color: #a9b6dc;
   cursor: pointer;
-  transition: background .2s ease;
+  pointer-events: auto;
+  animation: hint-bob 1.8s ease-in-out infinite;
 }
-.modal__close:hover { background: rgba(255, 255, 255, .25); }
-.modal__close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@keyframes hint-bob { 50% { transform: translate(-50%, -1.4cqw); color: #dfe7ff; } }
+.hint-mouse { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .hint-mouse { display: inline; }
+  .hint-touch { display: none; }
+}
+.gift-view__spark {
+  position: absolute; left: 89.5%; top: 75.8%;
+  width: 3.8cqw; height: 3.8cqw;
+  fill: none; stroke: #5d8cff; stroke-width: 2; stroke-linejoin: round;
+  filter: drop-shadow(0 0 1cqw rgba(90, 140, 255, .8));
+  animation: wave 2.2s ease-in-out infinite;
+}
+/* Верх открытки выглядывает снизу, скрытая часть слегка размыта */
+.gift-view__peek {
+  position: absolute; left: 7.6%; width: 85.4%; top: 79.7%; bottom: .9%;
+  padding: 0; border: 0; background: none;
+  overflow: hidden;
+  cursor: pointer;
+  transition: translate .35s ease, opacity .2s ease;
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, rgba(0, 0, 0, .35) 100%);
+          mask-image: linear-gradient(180deg, #000 72%, rgba(0, 0, 0, .35) 100%);
+}
+.gift-view__peek:hover { translate: 0 -1.2cqw; }
+.gift-view__peek img { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
+.peek__blur {
+  filter: blur(1.6cqw);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 6cqw, #000 17cqw);
+          mask-image: linear-gradient(180deg, transparent 0, transparent 6cqw, #000 17cqw);
+}
+.modal.is-postcard .gift-view__peek { opacity: 0; transition: none; }
+
+/* Открытка поверх карточки */
+.postcard {
+  position: absolute; left: 50%; top: 50%;
+  height: 88%; width: auto; aspect-ratio: 694 / 937;
+  margin: 0;
+  translate: -50% -50%;
+  transform-origin: 0 0;
+  border-radius: 1.2%;
+  box-shadow: 0 30px 70px rgba(0, 5, 30, .65);
+  cursor: pointer;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 3;
+  transition: transform .75s cubic-bezier(.25, .9, .25, 1.08), clip-path .75s cubic-bezier(.3, .8, .3, 1);
+  will-change: transform, clip-path;
+}
+.modal.is-postcard .postcard { visibility: visible; pointer-events: auto; }
+
+/* Конфетти: за плитками подарков */
+.confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 /* ---------- Кнопка звука ---------- */
 .sound {

@@ -59,14 +59,34 @@
   <div class="modal" id="modal" aria-hidden="true">
     <div class="modal__backdrop" data-close></div>
     <div class="modal__stage">
-      <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-        <div class="modal__face modal__front"><img class="fig" alt=""></div>
-        <div class="modal__face modal__back">
-          <button class="modal__close" type="button" data-close aria-label="Закрыть">×</button>
-          <img class="modal__fig" alt="">
-          <h2 class="modal__title" id="modalTitle"></h2>
-          <p class="modal__text">Сюрприз уже готовится ✨</p>
+      <div class="modal__wrap">
+        <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+          <div class="modal__face modal__front"><img class="fig" alt=""></div>
+          <div class="modal__face modal__back">
+            <canvas class="confetti" aria-hidden="true"></canvas>
+            <!-- Временное содержимое для дней, у которых ещё нет наполнения -->
+            <div class="modal__stub">
+              <img class="modal__fig" alt="">
+              <p class="modal__date"></p>
+              <p class="modal__text">Сюрприз уже готовится ✨</p>
+            </div>
+            <!-- Наполнение дня: заголовок, подарки, открытка (собирается в script.js) -->
+            <div class="gift-view">
+              <h2 class="gift-view__title" id="modalTitle"></h2>
+              <ul class="gift-view__gifts"></ul>
+              <button class="gift-view__hint" type="button" data-postcard>
+                <span class="hint-touch">swipe ↑</span><span class="hint-mouse">click ↑</span>
+              </button>
+              <svg class="gift-view__spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12.8 8 16 11.2 21.5 12 16 12.8 12.8 16 12 21.5 11.2 16 8 12.8 2.5 12 8 11.2 11.2 8 12 2.5Z"/></svg>
+              <button class="gift-view__peek" type="button" data-postcard aria-label="Открыть открытку">
+                <img class="peek__img" alt="">
+                <img class="peek__blur" alt="">
+              </button>
+            </div>
+          </div>
         </div>
+        <button class="modal__close" type="button" data-close aria-label="Закрыть">×</button>
+        <img class="postcard" alt="Открытка" draggable="false">
       </div>
     </div>
   </div>
