@@ -13,6 +13,9 @@
   --pad: clamp(18px, 4.5vw, 65px);
   --ease: cubic-bezier(.65, 0, .2, 1);
   --move: 1.5s;                 /* длительность перехода от заставки к карточкам */
+  /* Переливы карточек нарисованы градиентом (вектор), цвета сняты с макета */
+  --sheen-blue: conic-gradient(from 0deg at 50% 50%, rgb(89 105 161) 0deg, rgb(110 117 168) 6deg, rgb(126 137 181) 12deg, rgb(129 143 187) 18deg, rgb(120 129 173) 24deg, rgb(105 113 169) 30deg, rgb(86 94 173) 36deg, rgb(65 102 185) 42deg, rgb(61 118 200) 48deg, rgb(77 132 212) 54deg, rgb(91 136 208) 60deg, rgb(103 137 199) 66deg, rgb(111 137 193) 72deg, rgb(117 138 189) 78deg, rgb(122 139 187) 84deg, rgb(119 137 187) 90deg, rgb(124 140 189) 96deg, rgb(128 145 191) 102deg, rgb(117 133 181) 108deg, rgb(105 120 171) 114deg, rgb(92 104 161) 120deg, rgb(81 91 153) 126deg, rgb(61 65 150) 132deg, rgb(31 56 151) 138deg, rgb(16 69 161) 144deg, rgb(23 86 177) 150deg, rgb(21 75 156) 156deg, rgb(44 77 147) 162deg, rgb(80 85 148) 168deg, rgb(109 114 160) 174deg, rgb(124 140 184) 180deg, rgb(117 128 170) 186deg, rgb(105 114 163) 192deg, rgb(90 101 162) 198deg, rgb(74 89 166) 204deg, rgb(59 80 172) 210deg, rgb(45 83 182) 216deg, rgb(47 101 195) 222deg, rgb(53 116 206) 228deg, rgb(49 112 209) 234deg, rgb(53 109 207) 240deg, rgb(59 103 200) 246deg, rgb(70 96 190) 252deg, rgb(87 103 181) 258deg, rgb(106 118 176) 264deg, rgb(123 134 177) 270deg, rgb(135 148 186) 276deg, rgb(139 155 200) 282deg, rgb(132 145 182) 288deg, rgb(119 130 170) 294deg, rgb(98 108 162) 300deg, rgb(75 86 158) 306deg, rgb(57 83 158) 312deg, rgb(60 86 160) 318deg, rgb(69 93 165) 324deg, rgb(97 118 178) 330deg, rgb(107 125 172) 336deg, rgb(87 112 165) 342deg, rgb(75 104 160) 348deg, rgb(71 101 158) 354deg, rgb(89 105 161) 360deg);
+  --sheen-gold: conic-gradient(from 0deg at 50% 50%, rgb(220 192 126) 0deg, rgb(232 205 140) 6deg, rgb(241 214 150) 12deg, rgb(243 216 154) 18deg, rgb(235 209 148) 24deg, rgb(220 195 136) 30deg, rgb(199 175 119) 36deg, rgb(178 155 102) 42deg, rgb(155 134 84) 48deg, rgb(144 123 76) 54deg, rgb(144 123 76) 60deg, rgb(161 140 90) 66deg, rgb(178 156 104) 72deg, rgb(196 173 120) 78deg, rgb(211 188 133) 84deg, rgb(225 202 145) 90deg, rgb(237 212 153) 96deg, rgb(241 216 156) 102deg, rgb(232 206 145) 108deg, rgb(222 196 133) 114deg, rgb(210 182 117) 120deg, rgb(196 168 101) 126deg, rgb(178 149 80) 132deg, rgb(156 125 52) 138deg, rgb(132 101 27) 144deg, rgb(123 91 17) 150deg, rgb(147 116 42) 156deg, rgb(184 153 79) 162deg, rgb(212 181 109) 168deg, rgb(231 201 130) 174deg, rgb(238 209 139) 180deg, rgb(235 206 138) 186deg, rgb(224 196 129) 192deg, rgb(209 181 115) 198deg, rgb(191 164 100) 204deg, rgb(175 148 84) 210deg, rgb(159 133 72) 216deg, rgb(152 128 69) 222deg, rgb(148 125 69) 228deg, rgb(151 128 75) 234deg, rgb(152 131 81) 240deg, rgb(166 145 96) 246deg, rgb(181 160 110) 252deg, rgb(200 178 127) 258deg, rgb(218 196 143) 264deg, rgb(234 211 158) 270deg, rgb(245 221 166) 276deg, rgb(248 224 167) 282deg, rgb(243 218 160) 288deg, rgb(234 209 149) 294deg, rgb(219 193 131) 300deg, rgb(202 175 112) 306deg, rgb(181 153 87) 312deg, rgb(156 126 57) 318deg, rgb(131 100 28) 324deg, rgb(123 92 19) 330deg, rgb(131 101 29) 336deg, rgb(155 125 55) 342deg, rgb(178 148 80) 348deg, rgb(201 172 105) 354deg, rgb(220 192 126) 360deg);
 }
 
 * { box-sizing: border-box; }
@@ -170,8 +173,8 @@ body.is-cards .overglare { opacity: .3; }
 .logo {
   position: relative;
   z-index: 2;
-  margin: 0 auto clamp(40px, 8.2vw, 118px);
-  width: clamp(230px, 35vw, 500px);
+  margin: 0 auto clamp(30px, 4.4vw, 64px);
+  width: clamp(210px, 30vw, 430px);
   font-size: 0;
   opacity: 0;
   transform-origin: 50% 50%;
@@ -214,11 +217,11 @@ body.is-intro .logo img {
   margin: 0; padding: 0;
   display: flex;
   flex-wrap: nowrap;
-  justify-content: space-between;
-  gap: clamp(14px, 4vw, 60px);
+  justify-content: center;
+  gap: clamp(14px, 5vw, 72px);
 }
 .day {
-  flex: 0 1 202px;
+  flex: 0 1 176px;
   min-width: 0;
   perspective: 900px;
   text-align: center;
@@ -242,6 +245,8 @@ body.is-cards .day {
   aspect-ratio: 202 / 299;
   border-radius: 11% / 7.4%;
   overflow: hidden;
+  background: var(--sheen-blue);
+  isolation: isolate;
   transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s));
   transition: transform .55s cubic-bezier(.2, .8, .2, 1), box-shadow .4s ease;
   box-shadow: 0 18px 40px rgba(2, 10, 40, .45), 0 0 26px rgba(70, 130, 255, .25);
@@ -250,7 +255,17 @@ body.is-cards .day {
   -webkit-user-select: none;
   will-change: transform;
 }
-.card img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.day--gold .card { background: var(--sheen-gold); }
+/* От картинки берётся только фигурка в центре: края растворяются маской в векторном фоне */
+.card img {
+  display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 50% 36% at 50% 50%, #000 62%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 36% at 50% 50%, #000 62%, transparent 100%);
+}
+.day--gold .card img {
+  -webkit-mask-image: radial-gradient(ellipse 48% 42% at 52% 48%, #000 68%, transparent 100%);
+          mask-image: radial-gradient(ellipse 48% 42% at 52% 48%, #000 68%, transparent 100%);
+}
 .card.is-active {
   --s: 1.06;
   transition: transform .08s linear, box-shadow .4s ease;
@@ -273,7 +288,7 @@ body.is-cards .day {
 .day__num {
   display: block;
   margin-top: clamp(8px, 1.2vw, 16px);
-  font-size: clamp(40px, 4.7vw, 68px);
+  font-size: clamp(38px, 4.1vw, 58px);
   line-height: 1.1;
   color: #fff;
   text-shadow: 0 0 14px rgba(120, 170, 255, .75), 0 0 2px rgba(255, 255, 255, .6);
@@ -285,11 +300,11 @@ body.is-cards .day {
 
 /* Телефоны: карточки по две в ряд, последняя по центру */
 @media (max-width: 640px) {
-  .page { padding-top: 72px; }
-  .logo { width: min(68vw, 320px); margin-bottom: 40px; }
-  .grid { flex-wrap: wrap; justify-content: center; gap: 26px 22px; }
-  .day { flex: 0 0 auto; width: calc((100% - 22px) / 2); max-width: 170px; }
-  .day__num { font-size: 44px; }
+  .page { padding-top: 64px; }
+  .logo { width: min(58vw, 270px); margin-bottom: 26px; }
+  .grid { flex-wrap: wrap; justify-content: center; gap: 20px 24px; }
+  .day { flex: 0 0 auto; width: calc((100% - 24px) / 2); max-width: 148px; }
+  .day__num { font-size: 40px; margin-top: 6px; }
 }
 
 /* ---------- Кнопка звука ---------- */
