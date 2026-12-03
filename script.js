@@ -26,6 +26,7 @@
     body.classList.add('is-cards');
     // следующий кадр, чтобы переход transform успел включиться
     requestAnimationFrame(() => body.classList.remove('is-intro'));
+    window.dispatchEvent(new Event('advent:cards'));
     setTimeout(() => snowStop(), 2200);
   }, reduceMotion ? 800 : INTRO_MS);
 
@@ -124,6 +125,120 @@
     card.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') reset(); });
   });
 
+  /* ---------- Доступ к карточкам по датам ---------- */
+  // Карточка открывается, когда наступило её число декабря (по часам устройства).
+  // Для проверки можно подставить дату в адрес: ?date=2026-12-19
+  const YEAR = 2026, MONTH = 11; // декабрь
+  const today = () => {
+    const m = /[?&]date=(\d{4})-(\d{1,2})-(\d{1,2})/.exec(location.search);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
+  };
+  const isOpen = (day) => today() >= new Date(YEAR, MONTH, day);
+  const days = [...document.querySelectorAll('.day')];
+  const refreshDays = () => days.forEach((d) => d.classList.toggle('is-open', isOpen(+d.dataset.day)));
+  refreshDays();
+  setInterval(refreshDays, 60000); // если страница открыта в полночь
+
+  /* ---------- Алерт под карточками ---------- */
+  const toast = document.getElementById('toast');
+  let toastTimer = 0;
+  const showToast = (text, gold, ms = 3200) => {
+    toast.textContent = text;
+    toast.classList.toggle('toast--gold', !!gold);
+    toast.classList.add('is-shown');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-shown'), ms);
+  };
+  const hideToast = () => { clearTimeout(toastTimer); toast.classList.remove('is-shown'); };
+  const MSG_WAIT = 'Не торопись! Всему своё время! ⏳';
+  const MSG_OPEN = 'Можешь открывать карточку 🎁';
+
+  /* ---------- Модалка: карточка разворачивается в центр ---------- */
+  const modal = document.getElementById('modal');
+  const mCard = modal.querySelector('.modal__card');
+  const mFrontFig = modal.querySelector('.modal__front .fig');
+  const mFig = modal.querySelector('.modal__fig');
+  const mTitle = modal.querySelector('.modal__title');
+  let opened = null;
+
+  // Преобразование, которое ставит большую карточку модалки ровно на место маленькой, лицом к зрителю
+  const fromCard = (card) => {
+    const c = card.getBoundingClientRect();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const w = mCard.offsetWidth;
+    const dx = c.left + c.width / 2 - vw / 2;
+    const dy = c.top + c.height / 2 - vh / 2;
+    return `translate(${dx}px, ${dy}px) scale(${c.width / w}) rotateY(-180deg)`;
+  };
+  const openCard = (dayEl) => {
+    if (opened) return;
+    const card = dayEl.querySelector('.card');
+    const fig = card.querySelector('.fig');
+    opened = card;
+    hideToast();
+    modal.classList.toggle('modal--gold', dayEl.classList.contains('day--gold'));
+    mFrontFig.src = mFig.src = fig.src;
+    mFrontFig.className = fig.className;
+    mTitle.textContent = `${dayEl.dataset.day} декабря`;
+    card.classList.remove('is-active');
+    card.style.setProperty('--rx', '0deg');
+    card.style.setProperty('--ry', '0deg');
+    mCard.style.transition = 'none';
+    mCard.style.transform = fromCard(card);
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    card.classList.add('is-hidden');
+    mCard.getBoundingClientRect(); // зафиксировать стартовое положение
+    mCard.style.transition = reduceMotion ? 'none' : '';
+    mCard.style.transform = 'none';
+    modal.querySelector('.modal__close').focus({ preventScroll: true });
+  };
+  const closeCard = () => {
+    if (!opened) return;
+    const card = opened;
+    modal.classList.remove('is-open');
+    modal.classList.add('is-closing');
+    modal.setAttribute('aria-hidden', 'true');
+    mCard.style.transform = fromCard(card);
+    setTimeout(() => {
+      modal.classList.remove('is-closing');
+      card.classList.remove('is-hidden');
+      card.focus({ preventScroll: true });
+      opened = null;
+    }, reduceMotion ? 0 : 950);
+  };
+  modal.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeCard(); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
+
+  /* ---------- Нажатие на карточку ---------- */
+  days.forEach((dayEl) => {
+    const card = dayEl.querySelector('.card');
+    const activate = () => {
+      if (!document.body.classList.contains('is-cards') || opened) return;
+      if (isOpen(+dayEl.dataset.day)) { openCard(dayEl); return; }
+      card.classList.remove('is-denied');
+      void card.offsetWidth; // перезапуск анимации при повторном нажатии
+      card.classList.add('is-denied');
+      showToast(MSG_WAIT, false);
+    };
+    card.addEventListener('click', activate);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+    });
+    card.addEventListener('animationend', (e) => { if (e.animationName === 'denied') card.classList.remove('is-denied'); });
+    // Подсказка при наведении на доступную карточку
+    card.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse' && !opened && isOpen(+dayEl.dataset.day)) showToast(MSG_OPEN, true, 60000);
+    });
+    card.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse' && toast.textContent === MSG_OPEN) hideToast();
+    });
+  });
+  // После заставки один раз подсказываем, что есть доступная карточка
+  window.addEventListener('advent:cards', () => {
+    if (days.some((d) => isOpen(+d.dataset.day))) setTimeout(() => showToast(MSG_OPEN, true, 4500), 1800);
+  });
+
   /* ---------- Музыка ---------- */
   const audio = document.getElementById('music');
   const btn = document.getElementById('soundBtn');
@@ -166,7 +281,10 @@
     else { wanted = false; save(); audio.pause(); }
   });
 
-  // Браузеры не дают включить звук сами: стартуем на первое касание, клик или клавишу.
+  // Музыка включена по умолчанию: пробуем запустить сразу при заходе.
+  // Если браузер не разрешил звук без действия пользователя, стартуем на первое касание, клик или клавишу.
+  if (wanted) { audio.preload = 'auto'; play(); }
+
   const events = ['pointerdown', 'keydown', 'touchstart'];
   const firstGesture = (e) => {
     if (e.target && e.target.closest && e.target.closest('#soundBtn')) return;

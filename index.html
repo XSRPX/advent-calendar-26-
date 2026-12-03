@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Advent Calendar 2026</title>
   <meta name="theme-color" content="#0a2a6e">
-  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png?v=2">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preload" href="assets/img/logo.webp" as="image">
   <link rel="preload" href="assets/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,27 +30,46 @@
 
     <ul class="grid">
       <li class="day" data-day="5">
-        <div class="card"><img class="fig fig--deer" src="assets/img/fig-deer.webp" width="272" height="341" alt="Олень" draggable="false"></div>
+        <div class="card" role="button" tabindex="0"><img class="fig fig--deer" src="assets/img/fig-deer.webp" width="272" height="341" alt="Олень" draggable="false"></div>
         <span class="day__num">5</span>
       </li>
       <li class="day" data-day="12">
-        <div class="card"><img class="fig fig--ball" src="assets/img/fig-ball.webp" width="266" height="302" alt="Ёлочный шар" draggable="false"></div>
+        <div class="card" role="button" tabindex="0"><img class="fig fig--ball" src="assets/img/fig-ball.webp" width="266" height="302" alt="Ёлочный шар" draggable="false"></div>
         <span class="day__num">12</span>
       </li>
       <li class="day" data-day="19">
-        <div class="card"><img class="fig fig--bell" src="assets/img/fig-bell.webp" width="228" height="317" alt="Колокольчик" draggable="false"></div>
+        <div class="card" role="button" tabindex="0"><img class="fig fig--bell" src="assets/img/fig-bell.webp" width="228" height="317" alt="Колокольчик" draggable="false"></div>
         <span class="day__num">19</span>
       </li>
       <li class="day" data-day="26">
-        <div class="card"><img class="fig fig--tree" src="assets/img/fig-tree.webp" width="256" height="296" alt="Ёлка" draggable="false"></div>
+        <div class="card" role="button" tabindex="0"><img class="fig fig--tree" src="assets/img/fig-tree.webp" width="256" height="296" alt="Ёлка" draggable="false"></div>
         <span class="day__num">26</span>
       </li>
       <li class="day day--gold" data-day="31">
-        <div class="card"><img class="fig fig--santa" src="assets/img/fig-santa.webp" width="311" height="435" alt="Дед Мороз" draggable="false"></div>
+        <div class="card" role="button" tabindex="0"><img class="fig fig--santa" src="assets/img/fig-santa.webp" width="311" height="435" alt="Дед Мороз" draggable="false"></div>
         <span class="day__num">31</span>
       </li>
     </ul>
   </main>
+
+  <!-- Алерт под карточками -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Модалка: карточка разворачивается в центр экрана. Содержимое пока временное -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__stage">
+      <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal__face modal__front"><img class="fig" alt=""></div>
+        <div class="modal__face modal__back">
+          <button class="modal__close" type="button" data-close aria-label="Закрыть">×</button>
+          <img class="modal__fig" alt="">
+          <h2 class="modal__title" id="modalTitle"></h2>
+          <p class="modal__text">Сюрприз уже готовится ✨</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Текстура бликов (Color dodge): поверх фона и логотипа, под ёлкой, снегом и карточками -->
   <div class="bokeh" aria-hidden="true"><i></i></div>
