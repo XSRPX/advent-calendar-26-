@@ -37,6 +37,8 @@ body {
   overflow-x: hidden;
 }
 body.is-intro { overflow: hidden; }
+/* Пока идёт заставка и карточки ещё появляются, с ними нельзя взаимодействовать */
+body:not(.is-live) .grid { pointer-events: none; }
 
 /* ---------- Сцена ---------- */
 .scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--navy); }

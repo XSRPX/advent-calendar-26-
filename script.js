@@ -27,6 +27,8 @@
     // следующий кадр, чтобы переход transform успел включиться
     requestAnimationFrame(() => body.classList.remove('is-intro'));
     window.dispatchEvent(new Event('advent:cards'));
+    // карточки становятся активными, когда закончили появляться
+    setTimeout(() => body.classList.add('is-live'), reduceMotion ? 0 : 1700);
     setTimeout(() => snowStop(), 2200);
   }, reduceMotion ? 800 : INTRO_MS);
 
@@ -97,7 +99,7 @@
   document.querySelectorAll('.card').forEach((card) => {
     let frame = 0;
     const move = (e) => {
-      if (reduceMotion) return;
+      if (reduceMotion || !body.classList.contains('is-live')) return;
       const r = card.getBoundingClientRect();
       const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
       const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
@@ -409,7 +411,7 @@
   days.forEach((dayEl) => {
     const card = dayEl.querySelector('.card');
     const activate = () => {
-      if (!document.body.classList.contains('is-cards') || opened) return;
+      if (!document.body.classList.contains('is-live') || opened) return;
       if (isOpen(+dayEl.dataset.day)) { openCard(dayEl); return; }
       card.classList.remove('is-denied');
       void card.offsetWidth; // перезапуск анимации при повторном нажатии
@@ -423,7 +425,7 @@
     card.addEventListener('animationend', (e) => { if (e.animationName === 'denied') card.classList.remove('is-denied'); });
     // Подсказка при наведении на доступную карточку
     card.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse' && !opened && isOpen(+dayEl.dataset.day)) showToast(MSG_OPEN, true, 60000);
+      if (e.pointerType === 'mouse' && body.classList.contains('is-live') && !opened && isOpen(+dayEl.dataset.day)) showToast(MSG_OPEN, true, 60000);
     });
     card.addEventListener('pointerleave', (e) => {
       if (e.pointerType === 'mouse' && toast.textContent === MSG_OPEN) hideToast();
