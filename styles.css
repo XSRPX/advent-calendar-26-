@@ -522,6 +522,18 @@ body.is-cards .day {
   .hint-mouse { display: inline; }
   .hint-touch { display: none; }
 }
+/* Заглушка на месте подарков */
+.gift-view__soon {
+  position: absolute; left: 0; right: 0; top: 33%;
+  display: none; flex-direction: column; align-items: center; gap: 4cqw;
+  text-align: center;
+}
+.gift-view--soon .gift-view__soon { display: flex; }
+.gift-view--soon .gift-view__gifts { display: none; }
+.gift-view__soon img { height: 26cqw; width: auto; filter: drop-shadow(0 2cqw 4cqw rgba(0, 10, 60, .5)); animation: soon-float 3.2s ease-in-out infinite; }
+.gift-view__soon p { margin: 0; font-family: "Marcellus", Georgia, serif; font-size: 4.4cqw; color: #c3cdec; }
+@keyframes soon-float { 50% { transform: translateY(-1.6cqw); } }
+
 /* Верх открытки выглядывает снизу: вся полоска мягко размыта, нижний край растворяется */
 .gift-view__peek {
   position: absolute; left: 7.6%; width: 85.4%; top: 79.7%; bottom: 0;
@@ -544,7 +556,7 @@ body.is-cards .day {
 /* Открытка поверх карточки. Движение задаётся в script.js: сначала она выезжает из-под нижнего края, затем плавно увеличивается */
 .postcard {
   position: absolute; left: 50%; top: 50%;
-  height: 88%; width: auto; aspect-ratio: 694 / 937;
+  height: 88%; width: auto; aspect-ratio: var(--pc-ratio, 694 / 937);
   margin: 0;
   translate: -50% -50%;
   transform-origin: 0 0;
@@ -594,7 +606,7 @@ body.is-cards .day {
 
 /* Для тех, у кого в системе выключены анимации */
 @media (prefers-reduced-motion: reduce) {
-  .glare, .bokeh i, .logo__shine, .day.is-open .card, .sound .w { animation: none !important; }
+  .glare, .bokeh i, .logo__shine, .day.is-open .card, .gift-view__soon img, .gift-view__hint, .sound .w { animation: none !important; }
   .card, .card.is-active { transform: none; }
   :root { --move: .4s; }
 }

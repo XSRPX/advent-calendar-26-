@@ -163,7 +163,13 @@
         { img: 'assets/img/day5/date.webp', label: 'date' },
       ],
       postcard: 'assets/img/day5/postcard.webp',
+      ratio: '694 / 937',
     },
+    // Подарки для этих дней появятся позже: пока gifts пустой, на их месте заглушка
+    12: { title: 'Merry\nChristmas', gifts: [], postcard: 'assets/img/day12/postcard.webp', ratio: '2 / 3' },
+    19: { title: 'Merry\nChristmas', gifts: [], postcard: 'assets/img/day19/postcard.webp', ratio: '2 / 3' },
+    26: { title: 'Merry\nChristmas', gifts: [], postcard: 'assets/img/day26/postcard.webp', ratio: '2 / 3' },
+    31: { title: 'Merry\nChristmas', gifts: [], postcard: 'assets/img/day31/postcard.webp', ratio: '2 / 3' },
   };
 
   /* ---------- Модалка: карточка разворачивается в центр ---------- */
@@ -319,6 +325,10 @@
     mTitle.textContent = data ? data.title : `${dayEl.dataset.day} декабря`;
     mGifts.textContent = '';
     if (!data) return;
+    const soon = !data.gifts.length;
+    modal.querySelector('.gift-view').classList.toggle('gift-view--soon', soon);
+    if (soon) modal.querySelector('.gift-view__soon img').src = fig.src;
+    mPostcard.style.setProperty('--pc-ratio', data.ratio || '694 / 937');
     data.gifts.forEach((g, i) => {
       const li = document.createElement('li');
       li.className = 'gift';
@@ -358,7 +368,7 @@
     mCard.style.transition = reduceMotion ? 'none' : '';
     mCard.style.transform = 'none';
     modal.querySelector('.modal__close').focus({ preventScroll: true });
-    if (CONTENT[+dayEl.dataset.day]) setTimeout(() => { if (opened === card) confetti(); }, reduceMotion ? 0 : 600);
+    if ((CONTENT[+dayEl.dataset.day] || {gifts: []}).gifts.length) setTimeout(() => { if (opened === card) confetti(); }, reduceMotion ? 0 : 600);
   };
   const closeCard = () => {
     if (!opened) return;
