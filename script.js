@@ -106,6 +106,8 @@
         card.style.setProperty('--rx', `${(0.5 - y) * 2 * MAX_TILT}deg`);
         card.style.setProperty('--mx', `${x * 100}%`);
         card.style.setProperty('--my', `${y * 100}%`);
+        card.style.setProperty('--px', `${(x - 0.5) * 10}px`);
+        card.style.setProperty('--py', `${(y - 0.5) * 10}px`);
       });
       card.classList.add('is-active');
     };

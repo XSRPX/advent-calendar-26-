@@ -1,3 +1,9 @@
+/* Числа под карточками: Oriya MN (системный шрифт Apple), на остальных устройствах — Marcellus */
+@font-face {
+  font-family: "Advent Digits";
+  src: local("Oriya MN"), local("OriyaMN"), local("OriyaMN-Regular");
+  font-weight: 400;
+}
 @font-face {
   font-family: "Marcellus";
   src: url("assets/fonts/marcellus.woff2") format("woff2");
@@ -239,15 +245,23 @@ body.is-cards .day {
   will-change: transform;
 }
 .day--gold .card { background: var(--sheen-gold); }
-/* От картинки берётся только фигурка в центре: края растворяются маской в векторном фоне */
-.card img {
-  display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse 50% 36% at 50% 50%, #000 62%, transparent 100%);
-          mask-image: radial-gradient(ellipse 50% 36% at 50% 50%, #000 62%, transparent 100%);
+/* Фигурка в центре карточки: отдельная картинка с прозрачным фоном */
+.fig {
+  position: absolute;
+  left: 50%; top: 50%;
+  height: 33.5%;
+  width: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(5, 20, 90, .35));
+  transition: transform .55s cubic-bezier(.2, .8, .2, 1);
 }
-.day--gold .card img {
-  -webkit-mask-image: radial-gradient(ellipse 48% 42% at 52% 48%, #000 68%, transparent 100%);
-          mask-image: radial-gradient(ellipse 48% 42% at 52% 48%, #000 68%, transparent 100%);
+.fig--bell  { height: 35%; }
+.fig--santa { left: 53.5%; top: 48%; height: 49.5%; filter: drop-shadow(0 8px 12px rgba(90, 55, 0, .35)); }
+/* При наведении фигурка чуть приподнимается и смещается вслед за наклоном */
+.card.is-active .fig {
+  transform: translate(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, 0px))) scale(1.08);
+  transition: transform .08s linear;
 }
 .card.is-active {
   --s: 1.06;
@@ -270,6 +284,7 @@ body.is-cards .day {
 
 .day__num {
   display: block;
+  font-family: "Advent Digits", "Oriya MN", "Marcellus", Georgia, serif;
   margin-top: clamp(8px, 1.2vw, 16px);
   font-size: clamp(38px, 4.1vw, 58px);
   line-height: 1.1;
