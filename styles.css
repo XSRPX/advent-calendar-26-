@@ -256,6 +256,7 @@ body.is-cards .day {
   filter: drop-shadow(0 6px 10px rgba(5, 20, 90, .35));
   transition: transform .55s cubic-bezier(.2, .8, .2, 1);
 }
+.fig--deer  { height: 39%; }
 .fig--bell  { height: 35%; }
 .fig--santa { left: 53.5%; top: 48%; height: 49.5%; filter: drop-shadow(0 8px 12px rgba(90, 55, 0, .35)); }
 /* При наведении фигурка чуть приподнимается и смещается вслед за наклоном */
@@ -285,15 +286,16 @@ body.is-cards .day {
 .day__num {
   display: block;
   font-family: "Advent Digits", "Oriya MN", "Marcellus", Georgia, serif;
-  margin-top: clamp(8px, 1.2vw, 16px);
+  margin-top: clamp(4px, .6vw, 8px);
   font-size: clamp(38px, 4.1vw, 58px);
   line-height: 1.1;
+  letter-spacing: -.045em;
   color: #fff;
-  text-shadow: 0 0 14px rgba(120, 170, 255, .75), 0 0 2px rgba(255, 255, 255, .6);
+  text-shadow: 0 0 7px rgba(120, 170, 255, .4);
 }
 .day--gold .day__num {
   color: var(--gold);
-  text-shadow: 0 0 14px rgba(230, 195, 120, .35);
+  text-shadow: 0 0 7px rgba(230, 195, 120, .2);
 }
 
 /* Телефоны: карточки по две в ряд, последняя по центру */
@@ -302,7 +304,7 @@ body.is-cards .day {
   .logo { width: min(58vw, 270px); margin-bottom: 26px; }
   .grid { flex-wrap: wrap; justify-content: center; gap: 20px 24px; }
   .day { flex: 0 0 auto; width: calc((100% - 24px) / 2); max-width: 148px; }
-  .day__num { font-size: 40px; margin-top: 6px; }
+  .day__num { font-size: 40px; margin-top: 3px; }
 }
 
 /* ---------- Кнопка звука ---------- */
