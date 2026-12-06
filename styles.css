@@ -37,6 +37,8 @@ body {
   overflow-x: hidden;
 }
 body.is-intro { overflow: hidden; }
+/* Пока карточка раскрыта, страница под ней не прокручивается */
+body:has(.modal.is-open) { overflow: hidden; }
 /* Пока идёт заставка и карточки ещё появляются, с ними нельзя взаимодействовать */
 body:not(.is-live) .grid { pointer-events: none; }
 
@@ -345,6 +347,7 @@ body.is-cards .day {
   left: 50%;
   bottom: max(28px, env(safe-area-inset-bottom));
   z-index: 8;
+  width: max-content;           /* иначе на телефоне текст сжимается до половины экрана */
   max-width: calc(100vw - 32px);
   padding: 14px 26px;
   border-radius: 999px;
@@ -371,7 +374,7 @@ body.is-cards .day {
 }
 
 /* ---------- Модалка ---------- */
-.modal { position: fixed; inset: 0; z-index: 20; visibility: hidden; }
+.modal { position: fixed; inset: 0; z-index: 20; visibility: hidden; touch-action: none; overscroll-behavior: contain; }
 .modal.is-open, .modal.is-closing { visibility: visible; }
 .modal__backdrop {
   position: absolute; inset: 0;
