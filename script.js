@@ -167,8 +167,16 @@
       postcard: 'assets/img/day5/postcard.webp',
       ratio: '694 / 937',
     },
+    12: {
+      title: 'Merry\nChristmas',
+      gifts: [
+        { img: 'assets/img/day12/spa.webp', label: 'SPA' },
+        { img: 'assets/img/day12/dinner.webp', label: 'DINNER' },
+      ],
+      postcard: 'assets/img/day12/postcard.webp',
+      ratio: '2 / 3',
+    },
     // Подарки для этих дней появятся позже: пока gifts пустой, на их месте заглушка
-    12: { title: 'Merry\nChristmas', gifts: [], postcard: 'assets/img/day12/postcard.webp', ratio: '2 / 3' },
     19: { title: 'Merry\nChristmas', gifts: [], postcard: 'assets/img/day19/postcard.webp', ratio: '2 / 3' },
     26: { title: 'Merry\nChristmas', gifts: [], postcard: 'assets/img/day26/postcard.webp', ratio: '2 / 3' },
     31: { title: 'Merry\nChristmas', gifts: [], postcard: 'assets/img/day31/postcard.webp', ratio: '2 / 3' },
