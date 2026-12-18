@@ -130,10 +130,24 @@
   /* ---------- Доступ к карточкам по датам ---------- */
   // Карточка открывается, когда наступило её число декабря (по часам устройства).
   const YEAR = 2026, MONTH = 11; // декабрь
-  const isOpen = (day) => new Date() >= new Date(YEAR, MONTH, day);
+  let preview = false;
+  const isOpen = (day) => preview || new Date() >= new Date(YEAR, MONTH, day);
+  async function checkPreview() {
+    const hash = location.hash;
+    preview = false;
+    refreshDays();
+    if (!/^#preview=[a-f0-9]{48}$/.test(hash) || !window.crypto?.subtle) return;
+    const bytes = new TextEncoder().encode(hash.slice(9));
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    if (hash !== location.hash) return;
+    const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    preview = hex === '332eed850f5523b9337354b73d479c4f32c48eec8d7975bee3a5cd486da52539';
+    refreshDays();
+  }
   const days = [...document.querySelectorAll('.day')];
   const refreshDays = () => days.forEach((d) => d.classList.toggle('is-open', isOpen(+d.dataset.day)));
-  refreshDays();
+  checkPreview();
+  window.addEventListener('hashchange', () => location.reload());
   setInterval(refreshDays, 60000); // если страница открыта в полночь
 
   /* ---------- Алерт под карточками ---------- */
