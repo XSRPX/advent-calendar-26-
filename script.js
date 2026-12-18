@@ -192,7 +192,7 @@
         { img: 'assets/img/day19/date.jpg', label: 'Date' },
         { img: 'assets/img/day19/skates.jpg', label: 'Ice skating' },
       ],
-      bonus: '+ Dinner',
+      bonus: '+ Fish dinner',
       postcard: 'assets/img/day19/postcard.webp',
       ratio: '2 / 3',
     },
