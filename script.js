@@ -176,7 +176,7 @@
       title: 'Merry\nChristmas',
       gifts: [
         { img: 'assets/img/day19/perfume.jpg', label: 'Perfume crafting' },
-        { img: 'assets/img/day5/date.webp', label: 'Date' },
+        { img: 'assets/img/day19/skates.jpg', label: 'Ice skating' },
       ],
       bonus: '+ Dinner',
       postcard: 'assets/img/day19/postcard.webp',
