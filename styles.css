@@ -511,6 +511,16 @@ body.is-cards .day {
   font-size: 4.6cqw; line-height: 1.2;
   color: #454a57;
 }
+.gift-view__bonus:empty { display: none; }
+.gift-view__bonus {
+  position: absolute; inset: 62.5% 0 auto; margin: 0;
+  font: 400 6.2cqw/1.1 "Marcellus", Georgia, serif;
+  text-align: center; color: var(--gold);
+}
+.gift-view__gifts:has(+ .gift-view__bonus:not(:empty)) .gift span {
+  display: grid; place-items: center; height: 14cqw;
+  padding: 1cqw 0 1.6cqw; font-size: 4.2cqw;
+}
 .gift-view__hint {
   position: absolute; left: 50%; top: 72%;
   transform: translateX(-50%);

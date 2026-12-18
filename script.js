@@ -172,7 +172,16 @@
       ratio: '2 / 3',
     },
     // Подарки для этих дней появятся позже: пока gifts пустой, на их месте заглушка
-    19: { title: 'Merry\nChristmas', gifts: [], postcard: 'assets/img/day19/postcard.webp', ratio: '2 / 3' },
+    19: {
+      title: 'Merry\nChristmas',
+      gifts: [
+        { img: 'assets/img/day19/perfume.jpg', label: 'Perfume crafting' },
+        { img: 'assets/img/day5/date.webp', label: 'Date' },
+      ],
+      bonus: '+ Dinner',
+      postcard: 'assets/img/day19/postcard.webp',
+      ratio: '2 / 3',
+    },
     26: { title: 'Merry\nChristmas', gifts: [], postcard: 'assets/img/day26/postcard.webp', ratio: '2 / 3' },
     31: { title: 'Merry\nChristmas', gifts: [], postcard: 'assets/img/day31/postcard.webp', ratio: '2 / 3' },
   };
@@ -327,6 +336,7 @@
     mDate.textContent = `${dayEl.dataset.day} декабря`;
     mTitle.textContent = data ? data.title : `${dayEl.dataset.day} декабря`;
     mGifts.textContent = '';
+    modal.querySelector('.gift-view__bonus').textContent = data?.bonus || '';
     if (!data) return;
     const soon = !data.gifts.length;
     modal.querySelector('.gift-view').classList.toggle('gift-view--soon', soon);
