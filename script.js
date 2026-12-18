@@ -129,13 +129,8 @@
 
   /* ---------- Доступ к карточкам по датам ---------- */
   // Карточка открывается, когда наступило её число декабря (по часам устройства).
-  // Для проверки можно подставить дату в адрес: ?date=2026-12-19
   const YEAR = 2026, MONTH = 11; // декабрь
-  const today = () => {
-    const m = /[?&]date=(\d{4})-(\d{1,2})-(\d{1,2})/.exec(location.search);
-    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
-  };
-  const isOpen = (day) => today() >= new Date(YEAR, MONTH, day);
+  const isOpen = (day) => new Date() >= new Date(YEAR, MONTH, day);
   const days = [...document.querySelectorAll('.day')];
   const refreshDays = () => days.forEach((d) => d.classList.toggle('is-open', isOpen(+d.dataset.day)));
   refreshDays();
