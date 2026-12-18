@@ -23,6 +23,7 @@
 
   let snowStop = () => {};
   setTimeout(() => {
+    if (preview) return;
     body.classList.add('is-cards');
     // следующий кадр, чтобы переход transform успел включиться
     requestAnimationFrame(() => body.classList.remove('is-intro'));
@@ -133,16 +134,23 @@
   let preview = false;
   const isOpen = (day) => preview || new Date() >= new Date(YEAR, MONTH, day);
   async function checkPreview() {
-    const hash = location.hash;
+    const key = new URLSearchParams(location.search).get('preview') ||
+      new URLSearchParams(location.hash.slice(1)).get('preview');
     preview = false;
     refreshDays();
-    if (!/^#preview=[a-f0-9]{48}$/.test(hash) || !window.crypto?.subtle) return;
-    const bytes = new TextEncoder().encode(hash.slice(9));
+    if (!/^[a-f0-9]{48}$/.test(key) || !window.crypto?.subtle) return;
+    const bytes = new TextEncoder().encode(key);
     const digest = await crypto.subtle.digest('SHA-256', bytes);
-    if (hash !== location.hash) return;
     const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
     preview = hex === '332eed850f5523b9337354b73d479c4f32c48eec8d7975bee3a5cd486da52539';
     refreshDays();
+    if (preview) {
+      document.title = 'Предпросмотр · Все 5 карточек открыты';
+      body.classList.remove('is-intro');
+      body.classList.add('is-ready', 'is-cards', 'is-live');
+      snowStop();
+      showToast('Предпросмотр · Все 5 карточек открыты', true, 2400);
+    }
   }
   const days = [...document.querySelectorAll('.day')];
   const refreshDays = () => days.forEach((d) => d.classList.toggle('is-open', isOpen(+d.dataset.day)));
@@ -460,7 +468,7 @@
   });
   // После заставки один раз подсказываем, что есть доступная карточка
   window.addEventListener('advent:cards', () => {
-    if (days.some((d) => isOpen(+d.dataset.day))) setTimeout(() => showToast(MSG_OPEN, true, 4500), 1800);
+    if (!preview && days.some((d) => isOpen(+d.dataset.day))) setTimeout(() => showToast(MSG_OPEN, true, 4500), 1800);
   });
 
   /* ---------- Музыка ---------- */
