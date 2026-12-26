@@ -204,7 +204,15 @@
       postcard: 'assets/img/day19/postcard.webp',
       ratio: '2 / 3',
     },
-    26: { title: 'Merry\nChristmas', gifts: [], postcard: 'assets/img/day26/postcard.webp', ratio: '2 / 3' },
+    26: {
+      title: 'Merry\nChristmas',
+      gifts: [
+        { img: 'assets/img/day26/cruise.webp', label: 'Dinner Cruise' },
+        { img: 'assets/img/day26/museum.webp', label: 'Museum Walk' },
+      ],
+      postcard: 'assets/img/day26/postcard.webp',
+      ratio: '2 / 3',
+    },
     31: { title: 'Merry\nChristmas', gifts: [], postcard: 'assets/img/day31/postcard.webp', ratio: '2 / 3' },
   };
 
