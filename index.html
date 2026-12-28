@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preload" href="assets/img/logo.webp" as="image">
   <link rel="preload" href="assets/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=1219b">
+  <link rel="stylesheet" href="styles.css?v=1231a">
 </head>
 <body class="is-intro">
   <!-- Сцена: фон, блики, снег, ёлка -->
@@ -73,7 +73,49 @@
             </div>
             <!-- Наполнение дня: заголовок, подарки, открытка (собирается в script.js) -->
             <div class="gift-view">
+              <svg class="finale-sky" viewBox="0 0 100 148" aria-hidden="true">
+                <defs>
+                  <path id="ray" d="M0 -3 Q1 -12 0 -17 M0 -19v.25 M0 -21v.1 M1 -5l2 -8 M4 -15v.1"/>
+                  <g id="burst" fill="none" stroke="currentColor" stroke-width=".42" stroke-linecap="round">
+                    <use href="#ray" transform="rotate(0) scale(1)"/>
+                    <use href="#ray" transform="rotate(22.5) scale(.83)"/>
+                    <use href="#ray" transform="rotate(45) scale(1)"/>
+                    <use href="#ray" transform="rotate(67.5) scale(.83)"/>
+                    <use href="#ray" transform="rotate(90) scale(1)"/>
+                    <use href="#ray" transform="rotate(112.5) scale(.83)"/>
+                    <use href="#ray" transform="rotate(135) scale(1)"/>
+                    <use href="#ray" transform="rotate(157.5) scale(.83)"/>
+                    <use href="#ray" transform="rotate(180) scale(1)"/>
+                    <use href="#ray" transform="rotate(202.5) scale(.83)"/>
+                    <use href="#ray" transform="rotate(225) scale(1)"/>
+                    <use href="#ray" transform="rotate(247.5) scale(.83)"/>
+                    <use href="#ray" transform="rotate(270) scale(1)"/>
+                    <use href="#ray" transform="rotate(292.5) scale(.83)"/>
+                    <use href="#ray" transform="rotate(315) scale(1)"/>
+                    <use href="#ray" transform="rotate(337.5) scale(.83)"/>
+                  </g>
+                  <path id="glint" d="M0 -2 Q.2 -.2 1.5 0 Q.2 .2 0 2 Q-.2 .2 -1.5 0 Q-.2 -.2 0 -2" fill="#fff1bc"/>
+                </defs>
+                <g transform="translate(20 22)"><use class="salute" href="#burst"/></g>
+                <g transform="translate(84 30) scale(.84)"><use class="salute" href="#burst" style="--delay:1.2s"/></g>
+                <g transform="translate(57 13) scale(.47)"><use class="salute" href="#burst" style="--delay:1.8s"/></g>
+                <use href="#glint" transform="translate(38 12) scale(0.52)"/>
+                <use href="#glint" transform="translate(45 27) scale(0.84)"/>
+                <use href="#glint" transform="translate(73 10) scale(1.15)"/>
+                <use href="#glint" transform="translate(12 44) scale(0.52)"/>
+                <use href="#glint" transform="translate(91 45) scale(0.84)"/>
+                <use href="#glint" transform="translate(31 34) scale(1.15)"/>
+                <use href="#glint" transform="translate(67 31) scale(0.52)"/>
+                <use href="#glint" transform="translate(9 84) scale(0.84)"/>
+                <use href="#glint" transform="translate(90 88) scale(1.15)"/>
+                <use href="#glint" transform="translate(29 99) scale(0.52)"/>
+                <use href="#glint" transform="translate(70 100) scale(0.84)"/>
+                <use href="#glint" transform="translate(49 94) scale(1.15)"/>
+                <use href="#glint" transform="translate(19 77) scale(0.52)"/>
+                <use href="#glint" transform="translate(81 78) scale(0.84)"/>
+              </svg>
               <h2 class="gift-view__title" id="modalTitle"></h2>
+              <div class="finale-year">2027</div>
               <ul class="gift-view__gifts"></ul>
               <p class="gift-view__bonus"></p>
               <!-- Пока подарки дня не добавлены -->
@@ -117,6 +159,6 @@
     <svg class="sound__off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>
   </button>
 
-  <script src="script.js?v=1226a"></script>
+  <script src="script.js?v=1231a"></script>
 </body>
 </html>

@@ -213,7 +213,7 @@
       postcard: 'assets/img/day26/postcard.webp',
       ratio: '2 / 3',
     },
-    31: { title: 'Merry\nChristmas', gifts: [], postcard: 'assets/img/day31/postcard.webp', ratio: '2 / 3' },
+    31: { title: 'Happy\nNew Year!', finale: true, gifts: [], postcard: 'assets/img/day31/postcard.webp', ratio: '2 / 3' },
   };
 
   /* ---------- Модалка: карточка разворачивается в центр ---------- */
@@ -368,7 +368,8 @@
     mGifts.textContent = '';
     modal.querySelector('.gift-view__bonus').textContent = data?.bonus || '';
     if (!data) return;
-    const soon = !data.gifts.length;
+    const soon = !data.finale && !data.gifts.length;
+    modal.classList.toggle('modal--finale', !!data.finale);
     modal.querySelector('.gift-view').classList.toggle('gift-view--soon', soon);
     if (soon) modal.querySelector('.gift-view__soon img').src = fig.src;
     mPostcard.style.setProperty('--pc-ratio', data.ratio || '694 / 937');

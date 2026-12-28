@@ -637,3 +637,50 @@ body.is-cards .day {
   .card, .card.is-active { transform: none; }
   :root { --move: .4s; }
 }
+
+/* 31 декабря */
+.day--gold .card::before, .modal--gold .modal__front::before {
+  content: ""; position: absolute; inset: 4% 6%; border-radius: 8% / 5%;
+  border: 1px solid #fff3bd; box-shadow: 0 0 0 3px #83531844;
+  pointer-events: none;
+}
+.finale-sky, .finale-year { display: none; }
+.modal--finale .modal__back {
+  background: radial-gradient(ellipse at 50% 38%, #173e82, #08193f 63%, #040c24);
+}
+.modal--finale .confetti { display: none; }
+.modal--finale .finale-sky {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; color: #ffda89;
+}
+.modal--finale .gift-view__title {
+  top: 26%; font-size: 15.6cqw; line-height: 1.06; letter-spacing: -.04em;
+  padding: 1cqw 0 2cqw;
+  background-image: linear-gradient(#ffdb90, #fff6d3 29%, #e9b864 54%, #fff3bc 78%, #cd9445);
+  filter: drop-shadow(0 .6cqw 2cqw #020b2f);
+}
+.modal--finale .finale-year {
+  position: absolute; top: 54%; inset-inline: 0; display: flex;
+  align-items: center; justify-content: center; gap: 4cqw;
+  font: 400 8cqw/1.2 "Marcellus", Georgia, serif;
+  letter-spacing: .22em; color: #ffdf9a;
+}
+.finale-year::before, .finale-year::after {
+  content: ""; width: 13cqw; height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.finale-year::after { transform: rotate(180deg); margin-left: -.22em; }
+.modal--finale .gift-view__hint { color: #f5d692; }
+@media (prefers-reduced-motion: no-preference) {
+  .modal--finale.is-open .salute {
+    transform-origin: 0 0;
+    animation: salute 3s var(--delay, .7s) ease-out 2 both;
+  }
+}
+@keyframes salute {
+  0% { transform: scale(.04); opacity: 0; }
+  12% { opacity: 1; }
+  54% { transform: scale(1); opacity: .92; }
+  85% { transform: translateY(2px) scale(1.08); opacity: .25; }
+  100% { transform: scale(1); opacity: .45; }
+}
